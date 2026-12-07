@@ -1,0 +1,22 @@
+{
+  "all": {
+    "sourceCodeDir": "app/javascript",
+    "watchAdditionalPaths": []
+  },
+  "development": {
+    "autoBuild": true,
+    "publicOutputDir": "vite-dev",
+    "host": "0.0.0.0",
+    "port": 33149,
+    "ssrBuildEnabled": true
+  },
+  "production": {
+    "ssrBuildEnabled": true
+  },
+  "test": {
+    "autoBuild": false,
+    "publicOutputDir": "vite-test",
+    "port": 3037,
+    "ssrBuildEnabled": true
+  }
+}

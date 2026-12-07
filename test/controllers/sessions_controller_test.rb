@@ -1,0 +1,462 @@
+require "test_helper"
+require "uri"
+require "webmock/minitest"
+
+WebMock.disable_net_connect!(allow_localhost: true)
+
+class SessionsControllerTest < ActionDispatch::IntegrationTest
+  # -- Signin: preserves continue param --
+
+  test "signin renders with continue param in inertia props" do
+    oauth_path = "/oauth/authorize?client_id=test&response_type=code"
+
+    get signin_path(continue: oauth_path)
+
+    assert_response :success
+    assert_inertia_component "Auth/SignIn"
+    assert_inertia_props continue_param: oauth_path
+  end
+
+  test "signin renders without continue param when not provided" do
+    get signin_path
+
+    assert_response :success
+    assert_inertia_component "Auth/SignIn"
+    assert_inertia_props continue_param: nil
+  end
+
+  # -- Email auth: persists continue into sign-in token --
+
+  test "email auth stores continue param in sign-in token" do
+    email = "continue-test-#{SecureRandom.hex(4)}@example.com"
+    user = create(:user, :with_email, email: email)
+
+    oauth_path = "/oauth/authorize?client_id=test&response_type=code"
+
+    post email_auth_path, params: { email: email, continue: oauth_path }
+
+    assert_response :redirect
+
+    token = SignInToken.last
+    assert_not_nil token
+    assert_equal oauth_path, token.continue_param
+  end
+
+  test "email auth creates an account for an unknown email and answers the same way" do
+    unknown = "nobody-#{SecureRandom.hex(4)}@example.com"
+    assert_difference [ "User.count", "EmailAddress.count", "SignInToken.count" ], 1 do
+      post email_auth_path, params: { email: unknown }
+    end
+    assert_equal "signing_in", EmailAddress.find_by!(email: unknown).source
+    unknown_response = [ response.location, flash[:notice] ]
+
+    email = "known-#{SecureRandom.hex(4)}@example.com"
+    create(:user, :with_email, email: email)
+    assert_no_difference "User.count" do
+      post email_auth_path, params: { email: email }
+    end
+
+    assert_equal unknown_response, [ response.location, flash[:notice] ]
+  end
+  test "email auth does not send a sign-in link for a deleted account" do
+    email = "deleted-#{SecureRandom.hex(4)}@example.com"
+    AnonymizeUserService.call(create(:user, :with_email, email: email))
+
+    assert_no_difference "SignInToken.count" do
+      post email_auth_path, params: { email: email }
+    end
+
+    assert_nil session[:dev_magic_link]
+  end
+
+  test "email auth sends a sign-in link for an email with no source" do
+    email = "no-source-#{SecureRandom.hex(4)}@example.com"
+    create(:email_address, user: create(:user), email: email, source: nil)
+
+    assert_difference "SignInToken.count", 1 do
+      post email_auth_path, params: { email: email }
+    end
+  end
+
+  test "email auth uses the public URL for the development sign-in link" do
+    original_public_url = ENV["PUBLIC_URL"]
+    ENV["PUBLIC_URL"] = "https://hackatime.example.test/"
+    email = "public-url-test-#{SecureRandom.hex(4)}@example.com"
+    user = create(:user, :with_email, email: email)
+    host! "3000-orb-id.e2b.app"
+
+    post email_auth_path, params: { email: email }
+
+    token = SignInToken.last
+    assert_equal "https://hackatime.example.test/auth/token/#{token.token}", session[:dev_magic_link]
+  ensure
+    ENV["PUBLIC_URL"] = original_public_url
+  end
+
+  test "email auth uses the request URL when the public URL is blank" do
+    original_public_url = ENV["PUBLIC_URL"]
+    ENV["PUBLIC_URL"] = ""
+    email = "blank-public-url-test-#{SecureRandom.hex(4)}@example.com"
+    user = create(:user, :with_email, email: email)
+    host! "hackatime.local"
+
+    post email_auth_path, params: { email: email }
+
+    token = SignInToken.last
+    assert_equal "http://hackatime.local/auth/token/#{token.token}", session[:dev_magic_link]
+  ensure
+    ENV["PUBLIC_URL"] = original_public_url
+  end
+
+  test "email token redirects to continue param after sign in" do
+    user = create(:user)
+    oauth_path = "/oauth/authorize?client_id=test&response_type=code"
+    sign_in_token = create(:sign_in_token, user: user,
+      auth_type: :email,
+      continue_param: oauth_path
+    )
+
+    get auth_token_path(token: sign_in_token.token)
+
+    assert_response :redirect
+    assert_redirected_to oauth_path
+    assert_equal user.id, session[:user_id]
+  end
+
+  test "email token falls back to root when no continue param" do
+    user = create(:user)
+    sign_in_token = create(:sign_in_token, user: user, auth_type: :email)
+
+    get auth_token_path(token: sign_in_token.token)
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert_equal user.id, session[:user_id]
+  end
+
+  test "email token rejects external continue URL" do
+    user = create(:user)
+    sign_in_token = create(:sign_in_token, user: user,
+      auth_type: :email,
+      continue_param: "https://evil.example.com/phish"
+    )
+
+    get auth_token_path(token: sign_in_token.token)
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert_equal user.id, session[:user_id]
+  end
+
+  test "email token rejects protocol-relative continue URL" do
+    user = create(:user)
+    sign_in_token = create(:sign_in_token, user: user,
+      auth_type: :email,
+      continue_param: "//evil.example.com/phish"
+    )
+
+    get auth_token_path(token: sign_in_token.token)
+
+    assert_response :redirect
+    assert_redirected_to root_path
+  end
+
+  test "github_new stores oauth nonce and passes it in redirect state" do
+    user = create(:user)
+    sign_in_as(user)
+
+    get github_auth_path
+
+    assert_response :redirect
+    assert_not_nil session[:github_oauth_state_nonce]
+
+    redirect_query = Rack::Utils.parse_nested_query(URI.parse(response.redirect_url).query)
+    assert_equal session[:github_oauth_state_nonce], redirect_query["state"]
+  end
+
+  test "github_create rejects oauth callback with mismatched state nonce" do
+    user = create(:user)
+    sign_in_as(user)
+
+    get github_auth_path
+    expected_nonce = session[:github_oauth_state_nonce]
+
+    get "/auth/github/callback", params: { code: "oauth-code", state: "wrong-#{expected_nonce}" }
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert_equal expected_nonce, session[:github_oauth_state_nonce]
+    assert_nil user.reload.github_uid
+  end
+
+  test "stale and missing GitHub state do not invalidate the latest attempt and successful state is single use" do
+    user = create(:user)
+    sign_in_as(user)
+    get github_auth_path
+    old_nonce = session[:github_oauth_state_nonce]
+    get github_auth_path
+    latest_nonce = session[:github_oauth_state_nonce]
+    assert_not_equal old_nonce, latest_nonce
+
+    [ old_nonce, nil ].each do |state|
+      get "/auth/github/callback", params: { code: "stale-code", state: state }
+
+      assert_redirected_to my_settings_path
+      assert_equal "This GitHub sign-in attempt is no longer valid. Please try again.", flash[:alert]
+      assert_equal latest_nonce, session[:github_oauth_state_nonce]
+      assert_nil user.reload.github_uid
+    end
+
+    stub_request(:post, "https://github.com/login/oauth/access_token")
+      .with(body: hash_including("code" => "latest-code"))
+      .to_return(body: { access_token: "github-token" }.to_json)
+    stub_request(:get, "https://api.github.com/user")
+      .with(headers: { "Authorization" => "Bearer github-token" })
+      .to_return(body: { id: 12345, login: "octocat" }.to_json)
+
+    get "/auth/github/callback", params: { code: "latest-code", state: latest_nonce }
+
+    assert_redirected_to my_settings_path
+    assert_equal "Successfully linked GitHub account!", flash[:notice]
+    assert_equal "12345", user.reload.github_uid
+    assert_equal "octocat", user.github_username
+    assert_equal "github-token", user.github_access_token
+    assert_nil session[:github_oauth_state_nonce]
+
+    get "/auth/github/callback", params: { code: "latest-code", state: latest_nonce }
+
+    assert_redirected_to my_settings_path
+    assert_equal "This GitHub sign-in attempt is no longer valid. Please try again.", flash[:alert]
+    assert_equal "12345", user.reload.github_uid
+  end
+
+  test "GitHub callback after another sign in safely requires a new linking attempt" do
+    original_user = create(:user)
+    sign_in_as(original_user)
+    get github_auth_path
+    nonce = session[:github_oauth_state_nonce]
+    current_user = create(:user)
+    sign_in_as(current_user)
+
+    get "/auth/github/callback", params: { code: "old-code", state: nonce }
+
+    assert_redirected_to my_settings_path
+    assert_equal "This GitHub sign-in attempt is no longer valid. Please try again.", flash[:alert]
+    assert_equal current_user.id, session[:user_id]
+    assert_nil original_user.reload.github_uid
+    assert_nil current_user.reload.github_uid
+  end
+
+  test "GitHub access denied is a normal cancellation" do
+    user = create(:user)
+    sign_in_as(user)
+    get github_auth_path
+
+    get "/auth/github/callback", params: { error: "access_denied", state: session[:github_oauth_state_nonce] }
+
+    assert_redirected_to my_settings_path
+    assert_equal "Sign in cancelled", flash[:alert]
+    assert_nil user.reload.github_uid
+  end
+
+  test "expired token redirects to root with alert" do
+    user = create(:user)
+    sign_in_token = create(:sign_in_token, user: user,
+      auth_type: :email,
+      continue_param: "/oauth/authorize?client_id=test",
+      expires_at: 1.hour.ago
+    )
+
+    get auth_token_path(token: sign_in_token.token)
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert_nil session[:user_id]
+  end
+
+  test "used token redirects to root with alert" do
+    user = create(:user)
+    sign_in_token = create(:sign_in_token, user: user,
+      auth_type: :email,
+      continue_param: "/oauth/authorize?client_id=test",
+      used_at: 1.minute.ago
+    )
+
+    get auth_token_path(token: sign_in_token.token)
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert_nil session[:user_id]
+  end
+
+  test "github_unlink clears github fields for signed-in user" do
+    user = create(:user, github_uid: "12345", github_username: "octocat", github_access_token: "secret-token")
+    sign_in_as(user)
+
+    delete github_unlink_path
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+
+    user.reload
+    assert_nil user.github_uid
+    assert_nil user.github_username
+    assert_nil user.github_access_token
+  end
+
+  test "add_email creates email verification request" do
+    user = create(:user)
+    sign_in_as(user)
+
+    assert_difference -> { user.reload.email_verification_requests.count }, 1 do
+      post add_email_auth_path, params: { email: "new-address@example.com" }
+    end
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert_equal "new-address@example.com", user.reload.email_verification_requests.last.email
+  end
+
+  test "add_email succeeds again after a pending request was removed" do
+    user = create(:user)
+    sign_in_as(user)
+
+    post add_email_auth_path, params: { email: "recycle@example.com" }
+    delete unlink_email_auth_path, params: { email: "recycle@example.com" }
+
+    # Re-adding the same email must not raise a unique-violation on the
+    # soft-deleted request (partial index is scoped to deleted_at IS NULL).
+    assert_difference -> { user.reload.email_verification_requests.where(deleted_at: nil).count }, 1 do
+      post add_email_auth_path, params: { email: "recycle@example.com" }
+    end
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+  end
+
+  test "resend_email_verification enforces cooldown" do
+    user = create(:user)
+    verification_request = create(:email_verification_request, user: user, email: "pending@example.com")
+    sign_in_as(user)
+
+    old_token = verification_request.token
+    post resend_email_verification_auth_path, params: { email: verification_request.email }
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert_equal old_token, verification_request.reload.token
+  end
+
+  test "resend_email_verification refreshes token after cooldown" do
+    user = create(:user)
+    verification_request = create(:email_verification_request, user: user, email: "pending-ok@example.com")
+    verification_request.update_columns(created_at: 11.minutes.ago, updated_at: 11.minutes.ago)
+    sign_in_as(user)
+
+    old_token = verification_request.token
+    post resend_email_verification_auth_path, params: { email: verification_request.email }
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert_not_equal old_token, verification_request.reload.token
+  end
+
+  test "resend_email_verification revives an expired request" do
+    user = create(:user)
+    verification_request = create(:email_verification_request, user: user, email: "expired-resend@example.com")
+    verification_request.update_columns(
+      created_at: 2.weeks.ago,
+      updated_at: 2.weeks.ago,
+      expires_at: 2.weeks.ago
+    )
+    sign_in_as(user)
+
+    old_token = verification_request.token
+    assert verification_request.expired?
+
+    post resend_email_verification_auth_path, params: { email: verification_request.email }
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+
+    verification_request.reload
+    assert_not_equal old_token, verification_request.token
+    assert_not verification_request.expired?, "resending should extend the expiry"
+  end
+
+  test "unlink_email removes secondary signing-in email" do
+    user = create(:user)
+    removable = create(:email_address, user: user, email: "remove-me@example.com", source: :signing_in)
+    create(:email_address, user: user, email: "keep-me@example.com", source: :signing_in)
+    sign_in_as(user)
+
+    assert_difference -> { user.reload.email_addresses.count }, -1 do
+      delete unlink_email_auth_path, params: { email: removable.email }
+    end
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert_not user.reload.email_addresses.exists?(email: removable.email)
+  end
+
+  test "unlink_email removes pending verification request when email is unverified" do
+    user = create(:user)
+    verification_request = create(:email_verification_request, user: user, email: "pending-remove@example.com")
+    sign_in_as(user)
+
+    delete unlink_email_auth_path, params: { email: verification_request.email }
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert verification_request.reload.deleted_at.present?
+  end
+
+  test "unlink_email removes expired pending verification request" do
+    user = create(:user)
+    verification_request = create(:email_verification_request, user: user, email: "expired-remove@example.com")
+    verification_request.update_columns(expires_at: 1.minute.ago)
+    sign_in_as(user)
+
+    delete unlink_email_auth_path, params: { email: verification_request.email }
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert verification_request.reload.deleted_at.present?
+  end
+
+  test "auth token verifies email verification request token" do
+    user = create(:user)
+    verification_request = create(:email_verification_request, user: user, email: "verify-me@example.com")
+
+    assert_difference -> { user.reload.email_addresses.count }, 1 do
+      get auth_token_path(token: verification_request.token)
+    end
+
+    assert_response :redirect
+    assert_redirected_to my_settings_path
+    assert verification_request.reload.deleted_at.present?
+    assert user.reload.email_addresses.exists?(email: "verify-me@example.com")
+  end
+
+  test "impersonate and stop impersonating swaps active user session" do
+    admin = create(:user, :admin)
+    target = create(:user)
+    sign_in_as(admin)
+
+    get impersonate_user_path(target.id)
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert_equal target.id, session[:user_id]
+    assert_equal admin.id, session[:impersonater_user_id]
+
+    get stop_impersonating_path
+
+    assert_response :redirect
+    assert_redirected_to root_path
+    assert_equal admin.id, session[:user_id]
+    assert_nil session[:impersonater_user_id]
+  end
+
+  private
+end

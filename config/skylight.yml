@@ -1,0 +1,14 @@
+---
+# The authentication token for the application.
+authentication: <%= ENV["SKYLIGHT_AUTH_TOKEN"] %>
+disable_dev_warning: true
+ignored_endpoints:
+  - SessionsController#impersonate
+  - SessionsController#stop_impersonating
+  - LetterOpenerWeb::Engine
+  - Rails::HealthController#show
+  - ActionDispatch::Routing::RouteSet#*
+  - ActionDispatch::Static
+  - Api::Hackatime::V1::HackatimeController#push_heartbeats
+  - Api::Hackatime::V1::HackatimeController#status_bar_today
+  - Api::V1::StatsController#user_stats

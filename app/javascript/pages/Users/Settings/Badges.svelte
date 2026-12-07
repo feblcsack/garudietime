@@ -1,0 +1,148 @@
+<script module lang="ts">
+  import settingsLayout from "./layout";
+  export const layout = settingsLayout;
+</script>
+
+<script lang="ts">
+  import { Form } from "@inertiajs/svelte";
+  import { untrack } from "svelte";
+  import Button from "../../../components/Button.svelte";
+  import Select from "../../../components/Select.svelte";
+  import SectionCard from "./components/SectionCard.svelte";
+  import FormField from "../../../components/FormField.svelte";
+  import { settingsPrivacy } from "../../../api";
+
+  type Props = {
+    badge_themes: string[];
+    badges: {
+      general_badge_url: string;
+      project_badge_base_url?: string | null;
+      projects: Array<{ display_name: string; repo_path: string }>;
+    };
+    allow_public_stats_lookup: boolean;
+  };
+
+  let { badge_themes, badges, allow_public_stats_lookup }: Props = $props();
+
+  let selectedTheme = $state(
+    untrack(() =>
+      badge_themes.includes("darcula")
+        ? "darcula"
+        : badge_themes[0] || "default",
+    ),
+  );
+  let selectedProject = $state(
+    untrack(() => badges.projects[0]?.repo_path || ""),
+  );
+
+  const badgeUrl = $derived.by(() => {
+    const url = new URL(badges.general_badge_url);
+    url.searchParams.set("theme", selectedTheme);
+    return url.toString();
+  });
+
+  const projectBadgeUrl = $derived(
+    badges.project_badge_base_url && selectedProject
+      ? `${badges.project_badge_base_url}${selectedProject}`
+      : "",
+  );
+</script>
+
+{#snippet badgePreview(src: string, alt: string, url: string)}
+  <div class="rounded-md border border-surface-200 bg-darker p-4">
+    <img {src} {alt} class="settings-image-outline max-w-full rounded" />
+    <pre class="mt-3 overflow-x-auto text-xs text-surface-content">{url}</pre>
+  </div>
+{/snippet}
+
+<svelte:head>
+  <title>Badges · Settings | GarudieTime</title>
+</svelte:head>
+
+{#if !allow_public_stats_lookup}
+  <div
+    class="rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-surface-content"
+  >
+    <p class="font-medium">Public stats are disabled</p>
+    <p class="mt-1 text-muted">
+      Badges require public stats to be enabled so they can be viewed by others.
+      Enable public stats to use badges.
+    </p>
+    <Form
+      action={settingsPrivacy.update.path()}
+      method="patch"
+      options={{ preserveScroll: true }}
+    >
+      {#snippet children({ processing })}
+        <input
+          type="hidden"
+          name="user[allow_public_stats_lookup]"
+          value="true"
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          size="sm"
+          class="mt-3"
+          disabled={processing}
+        >
+          {processing ? "Enabling public stats..." : "Enable public stats"}
+        </Button>
+      {/snippet}
+    </Form>
+  </div>
+{/if}
+
+<div
+  class={allow_public_stats_lookup
+    ? "space-y-5"
+    : "space-y-5 pointer-events-none opacity-50"}
+>
+  <SectionCard
+    id="user_stats_badges"
+    title="Stats Badges"
+    description="Generate links for profile badges that display your coding stats."
+    wide
+  >
+    <div class="space-y-4">
+      <FormField inputId="badge_theme" label="Theme">
+        <Select
+          id="badge_theme"
+          bind:value={selectedTheme}
+          items={badge_themes.map((theme) => ({
+            value: theme,
+            label: theme,
+          }))}
+        />
+      </FormField>
+
+      {@render badgePreview(
+        badgeUrl,
+        "General coding stats badge preview",
+        badgeUrl,
+      )}
+    </div>
+
+    {#if badges.projects.length > 0 && badges.project_badge_base_url}
+      <div class="mt-6 border-t border-surface-200 pt-6">
+        <FormField inputId="badge_project" label="Project">
+          <Select
+            id="badge_project"
+            bind:value={selectedProject}
+            items={badges.projects.map((p) => ({
+              value: p.repo_path,
+              label: p.display_name,
+            }))}
+          />
+        </FormField>
+        <div class="mt-4">
+          {@render badgePreview(
+            projectBadgeUrl,
+            "Project stats badge preview",
+            projectBadgeUrl,
+          )}
+        </div>
+      </div>
+    {/if}
+  </SectionCard>
+</div>

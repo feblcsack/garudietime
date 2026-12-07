@@ -1,0 +1,223 @@
+<script lang="ts">
+  import PageHeader from "../../components/ui/PageHeader.svelte";
+  import { onMount } from "svelte";
+  import { Deferred, Link } from "@inertiajs/svelte";
+  import { Icon, MagnifyingGlass } from "svelte-hero-icons";
+  import Button from "../../components/Button.svelte";
+  import Tabs from "./components/Tabs.svelte";
+  import EntriesList from "./components/EntriesList.svelte";
+  import type {
+    LeaderboardMeta,
+    LeaderboardCountry,
+    LeaderboardEntriesPayload,
+  } from "../../types";
+  import { timeAgo } from "./utils";
+  import { settingsProfile } from "../../api";
+
+  let {
+    period_type,
+    scope,
+    country,
+    leaderboard,
+    is_logged_in,
+    github_uid_blank,
+    lost_ai_time,
+    entries,
+    page_title,
+  }: {
+    period_type: string;
+    scope: string;
+    country: LeaderboardCountry;
+    leaderboard: LeaderboardMeta | null;
+    is_logged_in: boolean;
+    github_uid_blank: boolean;
+    lost_ai_time: boolean;
+    entries?: LeaderboardEntriesPayload;
+    page_title: string;
+  } = $props();
+
+  const settingsPath = settingsProfile.my.path();
+  let searchQuery = $state("");
+
+  const aiNoticeKey = "leaderboard-ai-curve-notice-dismissed";
+  let aiNoticeDismissed = $state(true);
+  onMount(() => {
+    aiNoticeDismissed = localStorage.getItem(aiNoticeKey) === "true";
+  });
+
+  function dismissAiNotice() {
+    localStorage.setItem(aiNoticeKey, "true");
+    aiNoticeDismissed = true;
+  }
+
+  const filteredEntries = $derived.by(() => {
+    if (!entries?.entries) return [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return entries.entries;
+    return entries.entries.filter((e) =>
+      [
+        e.user.display_name,
+        e.user.profile_path,
+        e.user.country_code,
+        e.active_project?.name,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  });
+
+  const entryRank = $derived.by(() => {
+    const map = new Map<number, number>();
+    entries?.entries?.forEach((e, i) => map.set(e.user_id, i));
+    return map;
+  });
+
+  const dateRangeText = $derived(
+    leaderboard?.date_range_text ??
+      (period_type === "last_7_days"
+        ? (() => {
+            const end = new Date();
+            const start = new Date(end);
+            start.setDate(start.getDate() - 6);
+            return `${start.toLocaleDateString("en-US", { month: "long", day: "numeric" })} - ${end.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
+          })()
+        : "Last 24 hours"),
+  );
+
+  const periodLabel = $derived(
+    period_type === "last_7_days" ? "last 7 days" : "last 24 hours",
+  );
+</script>
+
+<svelte:head>
+  <title>{page_title}</title>
+</svelte:head>
+
+<div>
+  <div class="mb-6 sm:mb-8 space-y-4">
+    <PageHeader
+      eyebrow="Hackers"
+      title="Leaderboards"
+      description="Who has been building the most."
+      class="mb-0"
+    />
+
+    <div class="flex flex-row items-center justify-between gap-3">
+      <Tabs {period_type} {scope} {country} />
+    </div>
+
+    {#if is_logged_in && !country.available}
+      <p class="text-xs text-muted">
+        Set your country in
+        <Link
+          href={settingsPath}
+          class="text-accent hover:text-cyan transition-colors">settings</Link
+        >
+        to unlock regional leaderboards.
+      </p>
+    {/if}
+
+    {#if lost_ai_time && !aiNoticeDismissed}
+      <div
+        class="gt-panel p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <p class="font-medium text-surface-content">
+            Some of your AI time isn't counted
+          </p>
+          <p class="text-sm text-muted">
+            AI coding counts at 90% for the first 3 hours each day, then less
+            and less, up to 4.5 hours a day.
+          </p>
+        </div>
+        <Button
+          variant="surface"
+          size="sm"
+          class="w-full sm:w-fit shrink-0"
+          onclick={dismissAiNotice}
+        >
+          Dismiss
+        </Button>
+      </div>
+    {/if}
+
+    <div
+      class="text-muted text-sm flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {dateRangeText}
+        {#if leaderboard?.finished_generating && leaderboard?.updated_at}
+          <span class="italic"
+            >• Updated {timeAgo(leaderboard.updated_at)}.</span
+          >
+        {/if}
+      </div>
+
+      {#if entries && entries.total > 0}
+        <div class="relative w-full sm:w-64 sm:shrink-0">
+          <label for="leaderboard-search" class="sr-only"
+            >Find a leaderboard user</label
+          >
+          <Icon
+            src={MagnifyingGlass}
+            size="16"
+            class="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+          />
+          <input
+            id="leaderboard-search"
+            type="search"
+            bind:value={searchQuery}
+            placeholder="Find user"
+            class="h-9 w-full rounded-full border border-surface-200 bg-darkless pl-9 pr-3 text-sm text-surface-content placeholder:text-muted focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors"
+          />
+        </div>
+      {/if}
+    </div>
+  </div>
+
+  <div class="gt-panel overflow-hidden">
+    {#if leaderboard}
+      <Deferred data="entries">
+        {#snippet fallback()}
+          <div class="divide-y divide-gray-800">
+            {#each Array(20) as _}
+              <div class="flex items-center p-2 animate-pulse">
+                <div class="w-12 h-6 bg-darkless rounded shrink-0"></div>
+                <div class="w-8 h-8 bg-darkless rounded-full mx-4"></div>
+                <div class="flex-1">
+                  <div class="h-4 w-32 bg-darkless rounded"></div>
+                </div>
+                <div class="h-4 w-16 bg-darkless rounded shrink-0"></div>
+              </div>
+            {/each}
+          </div>
+        {/snippet}
+
+        {#snippet children()}
+          <EntriesList
+            {entries}
+            {filteredEntries}
+            {entryRank}
+            {searchQuery}
+            {leaderboard}
+            {github_uid_blank}
+            {period_type}
+          />
+        {/snippet}
+      </Deferred>
+    {:else}
+      <div class="py-16 text-center px-3">
+        <h3 class="text-xl font-medium text-surface-content mb-2">
+          Leaderboard is being generated...
+        </h3>
+        <p class="text-muted">
+          Check back in a moment for {scope === "country" && country.name
+            ? `${country.name} `
+            : ""}{periodLabel} results!
+        </p>
+      </div>
+    {/if}
+  </div>
+</div>

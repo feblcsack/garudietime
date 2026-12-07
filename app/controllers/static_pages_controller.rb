@@ -1,0 +1,111 @@
+class StaticPagesController < InertiaController
+  include DashboardData
+
+  layout "inertia", only: %i[index]
+
+  def index
+    if current_user
+      flavor_texts = FlavorText.motto + FlavorText.conditional_mottos(current_user)
+      flavor_texts += FlavorText.rare_motto if Random.rand(10) < 1
+      @flavor_text = flavor_texts.sample
+
+      if params[:date].present?
+        d = Date.parse(params[:date]) rescue nil
+        return redirect_to "/my/projects?interval=custom&from=#{d}&to=#{d}" if d
+      end
+
+      @show_wakatime_setup_notice = true if !current_user.heartbeats.exists? || params[:show_wakatime_setup_notice]
+
+      render inertia: "Home/SignedIn", props: signed_in_props
+    else
+      use_og_page(:home)
+      @meta_keywords = "coding time tracker, programming stats, open source time tracker, garuda hacks coding tracker, free time tracking, code statistics, hackathon programming, coding analytics"
+      @home_stats = Cache::HomeStatsJob.perform_now
+      render inertia: "Home/SignedOut", props: signed_out_props
+    end
+  end
+
+  def signin
+    return redirect_to root_path if current_user
+
+    use_og_page(:signin)
+    render inertia: "Auth/SignIn", props: {
+      page_title: @page_title,
+      sign_in_email: params[:sign_in_email].present?,
+      show_dev_tool: Rails.env.development?,
+      dev_magic_link: (Rails.env.development? ? session.delete(:dev_magic_link) : nil),
+      csrf_token: form_authenticity_token,
+      continue_param: params[:continue].presence
+    }
+  end
+
+  def currently_hacking
+    data = Cache::CurrentlyHackingJob.perform_now
+    users = data[:users].map do |u|
+      proj = data[:active_projects][u.id]
+      {
+        id: u.id,
+        username: u.display_name,
+        slack_username: u.slack_username,
+        github_username: u.github_username,
+        display_name: u.display_name,
+        avatar_url: u.avatar_url,
+        slack_uid: u.slack_uid,
+        active_project: proj && { name: proj.project_name, repo_url: proj.repo_url }
+      }
+    end
+    render json: { count: users.size, users: users }
+  end
+
+  def currently_hacking_count = render(json: { count: Cache::CurrentlyHackingCountJob.perform_now[:count] })
+
+  private
+
+  def signed_in_props
+    dashboard_stats = initial_dashboard_stats_prop
+    {
+      flavor_text: @flavor_text.to_s,
+      trust_level_red: current_user&.trust_level == "red",
+      show_wakatime_setup_notice: !!@show_wakatime_setup_notice,
+      github_uid_blank: current_user&.github_uid.blank?,
+      dashboard_stats: dashboard_stats || InertiaRails.defer { dashboard_stats_payload }
+    }
+  end
+
+  def dashboard_stats_payload
+    {
+      filterable_dashboard_data: filterable_dashboard_data,
+      activity_graph: activity_graph_data,
+      today_stats: today_stats_data,
+      programming_goals_progress: programming_goals_progress_data
+    }
+  end
+
+  def signed_out_props
+    {
+      page_title: @page_title,
+      flavor_text: @flavor_text.to_s,
+      sign_in_email: params[:sign_in_email].present?,
+      show_dev_tool: Rails.env.development?,
+      dev_magic_link: (Rails.env.development? ? session.delete(:dev_magic_link) : nil),
+      csrf_token: form_authenticity_token,
+      home_stats: @home_stats || {},
+      flash: inertia_flash_messages
+    }
+  end
+
+  def programming_goals_progress_data
+    goals = current_user.goals.order(:id)
+    return [] if goals.blank?
+
+    archived_projects = current_user.project_repo_mappings.archived.order(:project_name).pluck(:project_name)
+    goals_hash = ActiveSupport::Digest.hexdigest([ goals.pluck(:id, :period, :target_seconds, :languages, :projects), archived_projects ].to_json)
+    Rails.cache.fetch("user_#{current_user.id}_programming_goals_progress_#{current_user.timezone}_#{goals_hash}_#{current_user.heartbeat_cache_version}", expires_in: 1.minute) do
+      ProgrammingGoalsProgressService.new(user: current_user, goals: goals).call
+    end
+  end
+
+  def initial_dashboard_stats_prop
+    dashboard_stats_payload if dashboard_stats.rollup_eligible? && dashboard_stats.rollups_available? && dashboard_stats.rollup_total_row
+  end
+end

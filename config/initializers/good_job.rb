@@ -1,0 +1,116 @@
+Rails.application.configure do
+  config.good_job.preserve_job_records = true
+  config.good_job.cleanup_preserved_jobs_before_seconds_ago = 60 * 60 * 24 * 7
+  config.good_job.cleanup_interval_jobs = 1000
+  config.good_job.cleanup_interval_seconds = 3600
+
+  if Rails.env.development?
+    config.good_job.execution_mode = :async # Run jobs in background threads in development
+    config.good_job.poll_interval = 5
+    config.good_job.logger = ActiveSupport::TaggedLogging.new(ActiveSupport::Logger.new(nil))
+  else
+    config.good_job.execution_mode = :external # Use external execution mode in production and staging
+  end
+
+  config.good_job.enable_cron = Rails.env.production?
+
+  # https://github.com/bensheldon/good_job#configuring-your-queues
+  config.good_job.queues =
+    if Rails.env.development?
+      "*:2"
+    else
+      "latency_critical:2; latency_10s:3; latency_5m,latency_10s:3; literally_whenever,*,latency_5m,latency_10s:4"
+    end
+
+  config.good_job.cron = {
+    daily_leaderboard_update: {
+      cron: "* * * * *",
+      class: "LeaderboardUpdateJob",
+      args: [ :daily ],
+      kwargs: { force_update: true }
+    },
+    last_7_days_leaderboard_update: {
+      cron: "*/7 * * * *",
+      class: "LeaderboardUpdateJob",
+      args: [ :last_7_days ],
+      kwargs: { force_update: true }
+    },
+    # scan_github_repos: {
+    #   cron: "0 10 * * *",
+    #   class: "ScanGithubReposJob"
+    # },
+    # cleanup_expired_email_verification_requests: {
+    #   cron: "* * * * *",
+    #   class: "CleanupExpiredEmailVerificationRequestsJob"
+    # },
+    cache_active_user_graph_data_job: {
+      cron: "*/10 * * * *",
+      class: "Cache::ActiveUsersGraphDataJob",
+      kwargs: { force_reload: true }
+    },
+    cache_currently_hacking: {
+      cron: "* * * * *",
+      class: "Cache::CurrentlyHackingJob",
+      kwargs: { force_reload: true }
+    },
+    cache_home_stats: {
+      cron: "*/10 * * * *",
+      class: "Cache::HomeStatsJob",
+      kwargs: { force_reload: true }
+    },
+    cache_active_projects: {
+      cron: "* * * * *",
+      class: "Cache::ActiveProjectsJob",
+      kwargs: { force_reload: true }
+    },
+    cache_minutes_logged: {
+      cron: "* * * * *",
+      class: "Cache::MinutesLoggedJob",
+      kwargs: { force_reload: true }
+    },
+    cache_heartbeat_counts: {
+      cron: "* * * * *",
+      class: "Cache::HeartbeatCountsJob",
+      kwargs: { force_reload: true }
+    },
+    weekly_summary_email: {
+      cron: "30 18 * * 0",
+      class: "WeeklySummaryEmailJob",
+      description: "Sends weekly coding summaries on Sundays at 18:30 GMT."
+    },
+    cleanup_successful_jobs: {
+      cron: "0 0 * * *",
+      class: "CleanupSuccessfulJobsJob"
+    },
+    update_geolite2_database: {
+      cron: "0 3 * * *",
+      class: "UpdateGeolite2DatabaseJob",
+      description: "Daily GeoLite2 database update from MaxMind"
+    },
+    revoke_expired_admin_api_keys: {
+      cron: "*/10 * * * *",
+      class: "RevokeExpiredAdminApiKeysJob",
+      description: "Revokes admin API keys past expires_at"
+    },
+    process_account_deletions: {
+      cron: "0 2 * * *",
+      class: "ProcessAccountDeletionsJob",
+      description: "nuke accounts after 30 days"
+    },
+    reconcile_active_repositories: {
+      cron: "17 * * * *",
+      class: "ReconcileActiveRepositoriesJob",
+      description: "Refreshes up to 100 repositories with recent heartbeats. Does nothing unless github_sync is enabled."
+    }
+    # sync_stale_repo_metadata: {
+    #   cron: "0 4 * * *",
+    #   class: "SyncStaleRepoMetadataJob",
+    #   description: "Refreshes repository metadata (stars, commit counts, etc.) for repositories with stale data."
+    # }
+    # cleanup_old_leaderboards: {
+    #   cron: "0 3 * * *", # daily at 3
+    #   class: "CleanupOldLeaderboardsJob",
+    #   description: "Remove leaderboards older than 2 days"
+    # }
+  }
+end

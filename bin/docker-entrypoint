@@ -1,0 +1,34 @@
+#!/bin/bash -e
+
+# Enable jemalloc for reduced memory usage and latency.
+if [ -z "${LD_PRELOAD+x}" ]; then
+    LD_PRELOAD=$(find /usr/lib -name libjemalloc.so.2 -print -quit)
+    export LD_PRELOAD
+fi
+
+if [ "${WORKER:-false}" = "true" ]; then
+  set -- bundle exec good_job start
+fi
+
+# If running the rails server then create or migrate existing database
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  ./bin/rails db:prepare
+
+  # Start the Inertia SSR server in the background if the SSR bundle exists
+  SSR_ENTRYPOINT="public/vite-ssr/ssr.js"
+  if [ -f "$SSR_ENTRYPOINT" ]; then
+    echo "Starting Inertia SSR server..."
+    (while true; do bun "$SSR_ENTRYPOINT"; echo "SSR server exited, restarting..."; sleep 1; done) &
+  fi
+fi
+
+if [ "${RAILS_ENV}" == "production" ] && [ ! -f "db/geo/GeoLite2-City.mmdb" ]; then
+  if [ -n "${MAXMIND_ACCOUNT_ID}" ] && [ -n "${MAXMIND_LICENSE_KEY}" ]; then
+    echo "GeoLite2 database missing; downloading before startup..."
+    ./bin/rails runner "UpdateGeolite2DatabaseJob.perform_now"
+  else
+    echo "GeoLite2 database missing; MAXMIND credentials not set, skipping download."
+  fi
+fi
+
+exec "${@}"

@@ -1,0 +1,82 @@
+aside[data-nav-target="nav"] {
+  @apply fixed inset-y-0 left-0 z-1000 w-[15.625rem] overflow-y-auto bg-dark px-3 py-4 transition-transform duration-300 ease-in-out;
+  border-right: 1px solid var(--color-surface-200);
+  scrollbar-width: none;
+  color: var(--color-surface-content);
+}
+
+aside[data-nav-target="nav"] .user-info {
+  @apply min-h-10;
+}
+
+.nav-link-active {
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--color-primary) 62%, black);
+}
+
+aside[data-nav-target="nav"] a.block,
+aside[data-nav-target="nav"] button.block {
+  @apply flex min-h-10 w-full items-center justify-between rounded-lg px-3 py-2 text-left no-underline transition-[background-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96];
+}
+
+aside[data-nav-target="nav"] a.block.bg-primary\/20,
+aside[data-nav-target="nav"] button.block.bg-primary\/20 {
+  @apply text-primary;
+  background-color: color-mix(in oklab, var(--color-primary) 18%, transparent);
+}
+
+aside[data-nav-target="nav"] a.block.bg-primary,
+aside[data-nav-target="nav"] button.block.bg-primary {
+  color: var(--color-on-primary);
+}
+
+aside[data-nav-target="nav"]
+  a.block:not(.bg-primary):not(.bg-primary\/20):hover,
+aside[data-nav-target="nav"]
+  button.block:not(.bg-primary):not(.bg-primary\/20):hover {
+  @apply bg-darkless;
+  @apply text-primary;
+}
+
+@media (max-width: 1023px) {
+  aside[data-nav-target="nav"] {
+    @apply -translate-x-full z-9999;
+  }
+
+  aside[data-nav-target="nav"].open {
+    @apply translate-x-0 shadow-[4px_0_24px_rgba(0,0,0,0.28),inset_-1px_0_0_rgba(255,255,255,0.06)];
+  }
+}
+
+.mobile-nav-button {
+  background: var(--color-darkless);
+  color: var(--color-primary);
+  @apply fixed top-5 left-5 z-100 hidden min-h-10 min-w-10 cursor-pointer rounded-lg border-none p-3 shadow-[0_8px_20px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.08)] transition-[background-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.96];
+}
+
+.mobile-nav-button:hover {
+  @apply bg-darkless;
+}
+
+.mobile-nav-button svg {
+  @apply size-6;
+}
+
+@media (max-width: 1023px) {
+  .mobile-nav-button {
+    @apply block;
+  }
+}
+
+.nav-overlay {
+  @apply hidden fixed inset-0 bg-[rgba(0,0,0,0.5)] backdrop-blur-xs z-9998 opacity-0 transition-opacity duration-300 ease-in-out;
+}
+
+.nav-overlay.open {
+  @apply opacity-100;
+}
+
+@media (max-width: 1023px) {
+  .nav-overlay.open {
+    @apply block;
+  }
+}

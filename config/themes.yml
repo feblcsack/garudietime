@@ -1,0 +1,42 @@
+---
+- value: garuda
+  label: Garudie
+  description: Garuda Hacks purple on soft lavender.
+  color_scheme: light
+  theme_color: "#67339c"
+  preview:
+    darker: "#f9f5ff"
+    dark: "#f1e9ff"
+    darkless: "#e4d6fb"
+    primary: "#67339c"
+    content: "#221139"
+    info: "#2f62d9"
+    success: "#16794f"
+    warning: "#8a6100"
+  docs:
+    muted: "#f4eeff"
+    muted_foreground: "#625278"
+    border: "#e4d6fb"
+    accent_foreground: "#ffffff"
+    code_background: "#ffffff"
+
+- value: garuda_dark
+  label: Garudie Dark
+  description: Garuda Hacks purple for late-night hacking.
+  color_scheme: dark
+  theme_color: "#b48cff"
+  preview:
+    darker: "#160a27"
+    dark: "#221139"
+    darkless: "#3a2460"
+    primary: "#b48cff"
+    content: "#f6f1ff"
+    info: "#7fa2ff"
+    success: "#5fe0a0"
+    warning: "#ffd166"
+  docs:
+    muted: "#2b1747"
+    muted_foreground: "#b7a8cf"
+    border: "#3a2460"
+    accent_foreground: "#1a0c2e"
+    code_background: "#160a27"

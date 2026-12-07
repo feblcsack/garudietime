@@ -1,0 +1,172 @@
+require "test_helper"
+
+class HeartbeatImportRunnerTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
+  setup do
+    ActionMailer::Base.deliveries.clear
+    @original_queue_adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+  end
+
+  teardown do
+    ActionMailer::Base.deliveries.clear
+    clear_enqueued_jobs
+    ActiveJob::Base.queue_adapter = @original_queue_adapter
+  end
+
+  test "run_import emails the user when a wakatime import succeeds" do
+    user = create(:user, :with_email, email: "success-#{SecureRandom.hex(4)}@example.com")
+    run = create(:heartbeat_import_run, user: user,
+      source_kind: :wakatime_dump,
+      state: :queued,
+      encrypted_api_key: "secret"
+    )
+
+    file = Tempfile.new([ "heartbeats", ".json" ])
+    file.write(
+      {
+        heartbeats: [
+          {
+            entity: "/tmp/test.rb",
+            type: "file",
+            time: 1_700_000_000.0,
+            project: "hackatime",
+            language: "Ruby",
+            is_write: true
+          }
+        ]
+      }.to_json
+    )
+    file.close
+
+    HeartbeatImportRunner.run_import(import_run_id: run.id, file_path: file.path)
+
+    run.reload
+    assert_equal "completed", run.state
+    assert_nil run.encrypted_api_key
+    assert_enqueued_jobs 1, only: ActionMailer::MailDeliveryJob
+  ensure
+    file&.unlink
+  end
+
+  test "run_import does not overwrite a completed run if completion follow-up fails" do
+    user = create(:user, :with_email, email: "post-complete-#{SecureRandom.hex(4)}@example.com")
+    run = create(:heartbeat_import_run, user: user,
+      source_kind: :wakatime_dump,
+      state: :queued,
+      encrypted_api_key: "secret"
+    )
+
+    file = Tempfile.new([ "heartbeats", ".json" ])
+    file.write(
+      {
+        heartbeats: [
+          {
+            entity: "/tmp/test.rb",
+            type: "file",
+            time: 1_700_000_000.0,
+            project: "hackatime",
+            language: "Ruby",
+            is_write: true
+          }
+        ]
+      }.to_json
+    )
+    file.close
+
+    singleton_class = HeartbeatImportRunner.singleton_class
+    singleton_class.alias_method :__original_send_completion_email_for_test, :send_completion_email
+    singleton_class.define_method(:send_completion_email) do |_completed_run|
+      raise "mail transport failed"
+    end
+
+    begin
+      HeartbeatImportRunner.run_import(import_run_id: run.id, file_path: file.path)
+    ensure
+      singleton_class.alias_method :send_completion_email, :__original_send_completion_email_for_test
+      singleton_class.remove_method :__original_send_completion_email_for_test
+      file&.unlink
+    end
+
+    run.reload
+    assert_equal "completed", run.state
+    assert_nil run.error_message
+    assert_nil run.encrypted_api_key
+    assert_empty ActionMailer::Base.deliveries
+  end
+
+  test "fail_run_for_error! emails the user about rejected tokens and revokes the token" do
+    user = create(:user, :with_email, email: "invalid-key-#{SecureRandom.hex(4)}@example.com")
+    run = create(:heartbeat_import_run, user: user,
+      source_kind: :wakatime_dump,
+      state: :queued,
+      encrypted_api_key: "secret"
+    )
+
+    HeartbeatImportRunner.fail_run_for_error!(
+      import_run_id: run.id,
+      error: HeartbeatImportDumpClient::AuthenticationError.new("Authentication failed (401)", status: 401)
+    )
+
+    run.reload
+    assert_equal "failed", run.state
+    assert_equal "WakaTime rejected the connection. Connect WakaTime again to retry.", run.error_message
+    assert_nil run.encrypted_api_key
+    revocation = enqueued_jobs.find { _1["job_class"] == "WakatimeTokenRevocationJob" }
+    assert_not_includes revocation["arguments"].to_json, "secret"
+    assert_equal "secret", ActiveRecord::Encryption.encryptor.decrypt(revocation["arguments"].first)
+    assert_enqueued_jobs 1, only: ActionMailer::MailDeliveryJob
+  end
+
+  test "start_remote_import bypasses cooldown for superadmins" do
+    user = create(:user, :superadmin)
+
+    create(:heartbeat_import_run, user: user,
+      source_kind: :wakatime_dump,
+      state: :completed,
+      encrypted_api_key: "old-secret",
+      remote_requested_at: 1.minute.ago
+    )
+
+    assert_difference -> { user.heartbeat_import_runs.count }, +1 do
+      run = HeartbeatImportRunner.start_remote_import(
+        user: user,
+        provider: "wakatime_dump",
+        api_key: "new-secret"
+      )
+
+      assert_equal "wakatime_dump", run.source_kind
+      assert_equal "queued", run.state
+    end
+  end
+
+  test "serialize omits cooldown for superadmins" do
+    user = create(:user, :superadmin)
+    run = create(:heartbeat_import_run, user: user,
+      source_kind: :wakatime_dump,
+      state: :completed,
+      encrypted_api_key: "secret",
+      remote_requested_at: 1.minute.ago
+    )
+
+    payload = HeartbeatImportRunner.serialize(run)
+
+    assert_nil payload[:cooldown_until]
+  end
+
+  test "refreshable_remote_run? stops once a remote import is downloading or importing" do
+    %i[downloading_dump importing].each do |state|
+      user = create(:user)
+
+      run = create(:heartbeat_import_run, user: user,
+        source_kind: :wakatime_dump,
+        state: state,
+        encrypted_api_key: "secret"
+      )
+      run.update_column(:updated_at, 10.seconds.ago)
+
+      assert_not HeartbeatImportRunner.refreshable_remote_run?(run)
+    end
+  end
+end

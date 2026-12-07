@@ -1,0 +1,98 @@
+---
+title: Quick start
+---
+
+Get GarudieTime tracking your coding time for Garuda Hacks in about five minutes. GarudieTime works with the editor you already use.
+
+## What is GarudieTime?
+
+**GarudieTime** is the coding time tracker for Garuda Hacks participants. It works with **every WakaTime editor plugin**. Your editor plugin reads `~/.wakatime.cfg` and sends <Tooltip tip="A small activity event your editor plugin sends while you code. It carries metadata like the file name and language, never your code." headline="Heartbeat" cta="Read about privacy" href="/docs/configuration/privacy">heartbeats</Tooltip> to GarudieTime.
+
+## Step 1: Create your account
+
+Open <a href="/signin" data-astro-reload>Sign in</a> and choose one of:
+
+- **Continue with GitHub**
+- **Continue with Google**
+- **A sign-in link by email**
+
+You get an API key as soon as your account exists. It is how your editor identifies you.
+
+## Step 2: Run garudietime-setup
+
+Open the <a href="/setup" data-astro-reload>setup page</a> and choose **Terminal (automatic)**. It shows a command with your API key and this server's address already filled in. Paste it into a terminal:
+
+**macOS, Linux and WSL**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/feblcsack/garudietime-setup/main/install.sh | bash -s -- YOUR_API_KEY https://YOUR_GARUDIETIME_HOST/api/hackatime/v1
+```
+
+**Windows (PowerShell)**
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/feblcsack/garudietime-setup/main/install.ps1))) -ApiKey YOUR_API_KEY -ApiUrl https://YOUR_GARUDIETIME_HOST/api/hackatime/v1
+```
+
+Copy the command from the setup page rather than typing it, so the key and address are right.
+
+[garudietime-setup](https://github.com/feblcsack/garudietime-setup) then:
+
+1. Saves your existing `~/.wakatime.cfg`, if you have one, to `~/.wakatime.cfg.backup-<time>`
+2. Writes a new `~/.wakatime.cfg` that points to GarudieTime
+3. Installs the plugin for the editors it finds: VS Code and its forks, JetBrains IDEs, Zed, Xcode and your terminal
+4. Sends a test heartbeat to check that everything is connected
+
+<Panel title="VS Code and Cursor users">
+  Do not use the extension's "Hackatime Login" button. It signs in to a different server, and the setup command has already connected you.
+</Panel>
+
+## Step 3: Restart your editor and code
+
+Restart your editor so the plugin reads the new config, then code for a few minutes. Your time appears on your <a href="/" data-astro-reload>dashboard</a>.
+
+## Using another editor?
+
+GarudieTime works with any WakaTime plugin. Follow the [editor guides](/docs#editor-guides) to install one, then make sure `~/.wakatime.cfg` contains:
+
+```ini
+[settings]
+api_url = https://YOUR_GARUDIETIME_HOST/api/hackatime/v1
+api_key = YOUR_API_KEY
+heartbeat_rate_limit_seconds = 30
+```
+
+Your API key and the exact `api_url` are in <a href="/my/settings/setup" data-astro-reload>Settings → Setup</a>.
+
+## Troubleshooting
+
+**Not seeing activity?**
+
+1. Restart your editor after running the setup command
+2. Check that the WakaTime or Hackatime Time Tracker plugin is enabled in your editor
+3. Make sure you are editing files, not just viewing them
+4. Run the setup command again from the <a href="/setup" data-astro-reload>setup page</a>
+
+**Already use WakaTime or another tracker?**
+garudietime-setup backs up your old config first. After the hackathon, copy the backup over `~/.wakatime.cfg` to send your time back to your previous tracker.
+
+**Still stuck?** Ask a Garuda Hacks mentor.
+
+---
+
+## Frequently asked questions
+
+<Accordion>
+  <AccordionItem title="Is GarudieTime free?">
+    Yes. GarudieTime is free for Garuda Hacks participants.
+  </AccordionItem>
+  <AccordionItem title="Which editors work with GarudieTime?">
+    All [70+ editors](../#editor-guides) with a WakaTime plugin, including [VS Code](../editors/vs-code), [IntelliJ IDEA](../editors/intellij-idea), [Sublime Text](../editors/sublime-text), [Vim](../editors/vim), [Neovim](../editors/neovim) and [PyCharm](../editors/pycharm).
+  </AccordionItem>
+  <AccordionItem title="Is my code private?">
+    GarudieTime only receives metadata such as file names, languages and project names. It never receives your code.
+  </AccordionItem>
+  <AccordionItem title="Can I import my existing WakaTime data?">
+    Yes. Open <a href="/my/settings/imports_exports" data-astro-reload>Settings → Imports & Exports</a>, choose **WakaTime** under **Imports** and enter your WakaTime API key.
+  </AccordionItem>
+</Accordion>

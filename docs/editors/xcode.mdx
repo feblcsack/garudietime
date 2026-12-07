@@ -1,0 +1,56 @@
+---
+title: Xcode
+sidebar: { icon: "/images/editor-icons/xcode-32.webp" }
+---
+![Xcode](../../public/images/editor-icons/xcode-128.png)
+
+Follow these steps to start tracking your coding time in Xcode with GarudieTime.
+
+## Step 1: Sign in to GarudieTime
+
+Make sure you have a <a href="/signin" data-astro-reload>GarudieTime account</a> and are signed in.
+
+## Step 2: Run the setup script
+
+Visit the <a href="/setup" data-astro-reload>setup page</a> to automatically configure your API key and endpoint. This ensures everything works perfectly with GarudieTime.
+
+## Step 3: Install the Xcode plugin
+
+Run this command in your terminal to install the xcode-hackatime plugin:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hackclub/xcode-hackatime/main/install.sh | bash
+```
+
+This installs `xcode-hackatime`, a background agent that tracks your Xcode coding time (file, line, cursor position, and saves) using your GarudieTime config from the setup script. It's super lightweight and uses ~6MB of RAM, so you don't have to worry about battery/RAM usage!
+
+## Step 4: Grant Accessibility permission
+
+To track things like what line you're on, we use macOS's Accessibility APIs!
+
+This means that macOS will ask you to allow xcode-hackatime to use them: **System Settings -> Privacy & Security -> Accessibility -> enable `xcode-hackatime`**. You'll probably see a window like this to help you through it:
+
+![Screenshot of "One step to start tracking Xcode" window](./images/xcode-onboarding.png)
+
+That's it - the agent starts at login and follows Xcode automatically!
+
+## Troubleshooting
+
+<Accordion>
+  <AccordionItem title="Not seeing your time?">
+    Make sure you completed the <a href="/setup" data-astro-reload>setup page</a> first.
+  </AccordionItem>
+  <AccordionItem title="Something not working?">
+    Run `~/.wakatime/xcode-hackatime doctor` - it checks every part of the tracking chain and prints a fix for anything broken.
+  </AccordionItem>
+  <AccordionItem title="Previously used the WakaTime Mac app?">
+    xcode-hackatime turns off its Xcode tracking automatically so your time is not double-counted (you'll get a notification when that happens).
+  </AccordionItem>
+  <AccordionItem title="Still stuck?">
+    Ask a Garuda Hacks mentor.
+  </AccordionItem>
+</Accordion>
+
+## Next steps
+
+Once configured, your coding time will automatically appear on your <a href="/" data-astro-reload>GarudieTime dashboard</a>. Happy coding!

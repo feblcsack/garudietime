@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" class="<%= Rails.env == 'production' ? 'production' : 'development' %>" data-theme="<%= current_theme %>" data-color-scheme="<%= current_theme_color_scheme %>">
+  <head>
+    <%# SSR renders the page's own <title>; only fall back to ours without it. %>
+    <% unless inertia_ssr_head.to_s.include?("<title") %>
+      <title><%= @page_title || content_for(:title) || 'GarudieTime - Track your coding time' %></title>
+    <% end %>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="color-scheme" content="<%= current_theme_color_scheme %>">
+
+    <meta name="description" content="<%= @meta_description || content_for(:meta_description) || 'The coding time tracker for Garuda Hacks participants. Works with 75+ editors.' %>">
+    <meta name="keywords" content="<%= @meta_keywords || content_for(:meta_keywords) || 'coding time tracker, programming stats, wakatime alternative, free time tracking, code statistics, developer analytics, programming time, coding productivity' %>">
+    <meta name="author" content="Garuda Hacks">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="<%= content_for(:canonical_url) || request.original_url %>">
+    <link rel="service-desc" type="application/json" href="<%= openapi_path %>">
+    <link rel="service-doc" type="text/html" href="<%= api_docs_path %>">
+    <meta name="theme-color" content="<%= current_theme_color %>">
+    <meta name="msapplication-TileColor" content="<%= current_theme_color %>">
+    <meta property="og:title" content="<%= @og_title || content_for(:og_title) || @page_title || content_for(:title) || 'GarudieTime - Free Coding Time Tracker' %>">
+    <meta property="og:description" content="<%= @og_description || content_for(:og_description) || @meta_description || content_for(:meta_description) || 'The coding time tracker for Garuda Hacks participants. Works with 75+ editors.' %>">
+    <meta property="og:url" content="<%= content_for(:og_url) || request.original_url %>">
+    <meta property="og:type" content="<%= content_for(:og_type) || 'website' %>">
+    <% og_image_src = @og_image || content_for(:og_image) || og_image_url(page: "home") %>
+    <meta property="og:image" content="<%= og_image_src %>">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="GarudieTime">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= @twitter_title || content_for(:twitter_title) || @page_title || content_for(:title) || 'GarudieTime - Free Coding Time Tracker' %>">
+    <meta name="twitter:description" content="<%= @twitter_description || content_for(:twitter_description) || @meta_description || content_for(:meta_description) || 'The coding time tracker for Garuda Hacks participants. Works with 75+ editors.' %>">
+    <meta name="twitter:image" content="<%= @twitter_image || content_for(:twitter_image) || og_image_src %>">
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <% if current_user %>
+      <meta name="user-is-superadmin" content="<%= current_user.admin_level == 'superadmin' %>">
+      <meta name="user-is-admin" content="<%= current_user.admin_level == 'admin' %>">
+      <meta name="user-is-viewer" content="<%= current_user.admin_level == 'viewer' %>">
+      <meta name="user-is-ultraadmin" content="<%= current_user.admin_level == 'ultraadmin' %>">
+    <% end %>
+
+    <%= yield :head %>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "GarudieTime",
+        "url": "<%= request.base_url %>",
+        "publisher": { "@type": "Organization", "name": "Garuda Hacks", "url": "https://garudahacks.com" }
+      }
+    </script>
+
+    <%= favicon_link_tag asset_path('favicon.png'), type: 'image/png' %>
+    <link rel="apple-touch-icon" href="<%= asset_path('favicon.png') %>">
+
+    <% if Sentry.get_trace_propagation_meta %>
+      <%= sanitize Sentry.get_trace_propagation_meta, tags: %w[meta], attributes: %w[name content] %>
+    <% end %>
+    <% include_vite_assets = !Rails.env.test? || ENV["INERTIA_SYSTEM_TEST"] == "1" %>
+    <% if include_vite_assets %>
+      <% defer_vite_stylesheets = inertia_ssr_head&.include?('data-initial-vite-stylesheet="critical"') %>
+      <%= inertia_ssr_head %>
+      <%= vite_entrypoint_stylesheet_tag "application", media: ("print" if defer_vite_stylesheets), data: ({ deferred_vite_stylesheet: true } if defer_vite_stylesheets) %>
+      <%= vite_client_tag %>
+      <%= vite_typescript_tag "inertia", skip_style_tags: defer_vite_stylesheets %>
+      <% if defer_vite_stylesheets %>
+        <%= vite_entrypoint_stylesheet_tag "inertia", type: :typescript, media: "print", data: { deferred_vite_stylesheet: true } %>
+        <noscript>
+          <%= vite_entrypoint_stylesheet_tag "application" %>
+          <%= vite_entrypoint_stylesheet_tag "inertia", type: :typescript %>
+        </noscript>
+        <%= javascript_tag nonce: true do %>
+          document.querySelectorAll("link[data-deferred-vite-stylesheet]").forEach((link) => {
+            const activate = () => { link.media = "all"; };
+            if (link.sheet) activate();
+            else link.addEventListener("load", activate, { once: true });
+          });
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= inertia_ssr_head unless include_vite_assets %>
+  </head>
+
+  <body class="<%= content_for(:body_class) %> flex min-h-screen bg-darker">
+    <%= yield %>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+# Link previews for pages that crawlers can reach without signing in.
+# Each entry sets the page title and description, and generates the
+# Open Graph card served at /og/<key>.png on a distinct pastel background.
+home:
+  title: GarudieTime - Track your coding time
+  headline: Track your coding time
+  description: Free and open-source coding time tracker. Works with VS Code, JetBrains, vim, emacs and 70+ editors. By Garuda Hacks.
+  path: /
+  background: "#d6f5c4"
+signin:
+  title: Sign in | GarudieTime
+  headline: Sign in to GarudieTime
+  description: Pick up where you left off and see where your coding time goes.
+  path: /signin
+  background: "#cfe2ff"
+leaderboards:
+  title: Leaderboards | GarudieTime
+  headline: Leaderboards
+  description: Who's coding the most today and this week, worldwide and in your country.
+  path: /leaderboards
+  background: "#ffe7a3"
+extensions:
+  title: Extensions | GarudieTime
+  headline: Extensions
+  description: Tools that work alongside your GarudieTime account.
+  path: /extensions
+  background: "#e4d7ff"
+api_docs:
+  title: API Reference | GarudieTime
+  headline: API Reference
+  description: Query coding stats, heartbeats and leaderboards over a simple REST API.
+  path: /api-docs
+  background: "#c6efe8"
+admin_api_docs:
+  title: Admin API Reference | GarudieTime
+  headline: Admin API Reference
+  description: Endpoints for GarudieTime admins to review users, trust levels and heartbeats.
+  path: /api-docs/admin
+  background: "#f7d4ea"

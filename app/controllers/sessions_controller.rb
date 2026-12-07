@@ -1,0 +1,258 @@
+class SessionsController < ApplicationController
+  def github_new
+    session[:return_data] = build_return_data(params[:continue]) if current_user.nil? && params[:continue].present?
+    redirect_uri = url_for(action: :github_create, only_path: false)
+    oauth_nonce = SecureRandom.hex(24)
+    session[:github_oauth_state_nonce] = oauth_nonce
+    Rails.logger.info "Starting GitHub OAuth flow with redirect URI: #{redirect_uri}"
+    redirect_to User.github_authorize_url(redirect_uri, state: oauth_nonce),
+                allow_other_host: "https://github.com"
+  end
+
+  def github_create
+    failure_path = current_user ? my_settings_path : signin_path
+    return if handle_oauth_error("GitHub", redirect_path: failure_path, alert_label: "GitHub")
+
+    redirect_uri = url_for(action: :github_create, only_path: false)
+
+    unless valid_oauth_state?(provider: "GitHub", session_key: :github_oauth_state_nonce, received_nonce: params[:state])
+      return redirect_to(failure_path, alert: "This GitHub sign-in attempt is no longer valid. Please try again.")
+    end
+
+    return complete_oauth_sign_in("GitHub") { User.from_github_sign_in(params[:code], redirect_uri, client_ip) } if current_user.nil?
+
+    @user = User.from_github_token(params[:code], redirect_uri, current_user)
+
+    if @user&.persisted?
+      redirect_to my_settings_path, notice: "Successfully linked GitHub account!"
+    else
+      report_message("Failed to link GitHub account")
+      redirect_to my_settings_path, alert: "Failed to link GitHub account"
+    end
+  end
+
+  def google_new
+    session[:return_data] = build_return_data(params[:continue]) if params[:continue].present?
+    oauth_nonce = SecureRandom.hex(24)
+    session[:google_oauth_state_nonce] = oauth_nonce
+    redirect_to User.google_authorize_url(url_for(action: :google_create, only_path: false), state: oauth_nonce),
+                allow_other_host: "https://accounts.google.com"
+  end
+
+  def google_create
+    return if handle_oauth_error("Google", redirect_path: signin_path, alert_label: "Google")
+
+    unless valid_oauth_state?(provider: "Google", session_key: :google_oauth_state_nonce, received_nonce: params[:state])
+      return redirect_to(signin_path, alert: "This Google sign-in attempt is no longer valid. Please try again.")
+    end
+
+    redirect_uri = url_for(action: :google_create, only_path: false)
+    complete_oauth_sign_in("Google") { User.from_google_token(params[:code], redirect_uri, client_ip) }
+  end
+
+  def github_unlink
+    return unless require_signed_in!("Please sign in first")
+
+    current_user.update!(github_access_token: nil, github_uid: nil, github_username: nil)
+    Rails.logger.info "GitHub account unlinked for User ##{current_user.id}"
+    redirect_to my_settings_path, notice: "GitHub account unlinked successfully"
+  end
+
+  def email
+    email = params[:email].downcase
+    continue_param = params[:continue]
+
+    if Rails.env.production?
+      HandleEmailSigninJob.perform_later(email, continue_param, client_ip)
+    elsif (token = HandleEmailSigninJob.perform_now(email, continue_param, client_ip))
+      public_url = ENV["PUBLIC_URL"].presence || root_url
+      session[:dev_magic_link] = URI.join(public_url, auth_token_path(token)).to_s
+    end
+
+    # The same answer whether or not the email has an account, so it can't be used to look emails up.
+    redirect_path = params[:redirect_to] == "signin" ? signin_path(sign_in_email: true) : root_path(sign_in_email: true)
+    redirect_to redirect_path, notice: "If that email has a GarudieTime account, we've sent it a sign-in link!"
+  end
+
+  def add_email
+    return unless require_signed_in!("Please sign in first to add an email")
+
+    email = params[:email].downcase
+    conflict =
+      ("#{email} is already linked to an account." if EmailAddress.exists?(email: email)) ||
+      ("#{email} already has a pending verification — check your inbox, or use \"Resend\" to get a new link." if EmailVerificationRequest.kept.exists?(email: email))
+    return redirect_to(my_settings_path, alert: conflict) if conflict
+
+    verification_request = current_user.email_verification_requests.create!(email: email)
+    mailer = EmailVerificationMailer.verify_email(verification_request)
+    Rails.env.production? ? mailer.deliver_later : mailer.deliver_now
+
+    redirect_to my_settings_path, notice: "Verification email sent — check #{email} to confirm it."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to my_settings_path, alert: "Couldn't add #{email}: #{e.record.errors.full_messages.join(', ')}."
+  end
+
+  def resend_email_verification
+    return unless require_signed_in!("Please sign in first to resend a verification email.")
+
+    email = params[:email].to_s.downcase
+    verification_request = current_user.email_verification_requests.kept.find_by(email: email)
+
+    unless verification_request
+      redirect_to my_settings_path, alert: "There's no pending verification for #{email}. Try adding the email again."
+      return
+    end
+
+    unless verification_request.resend_available?
+      cooldown_minutes = (verification_request.resend_cooldown_seconds / 60.0).ceil
+      redirect_to my_settings_path,
+                  alert: "We just sent a verification email — you can resend it in #{cooldown_minutes} minute#{'s' unless cooldown_minutes == 1}."
+      return
+    end
+
+    verification_request.refresh_for_resend!
+
+    mailer = EmailVerificationMailer.verify_email(verification_request)
+    Rails.env.production? ? mailer.deliver_later : mailer.deliver_now
+
+    redirect_to my_settings_path, notice: "Verification email resent — check #{email} to confirm it."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to my_settings_path, alert: "Couldn't resend the verification email: #{e.record.errors.full_messages.join(', ')}."
+  end
+
+  def unlink_email
+    return unless require_signed_in!("Please sign in first to unlink an email")
+
+    email = params[:email].downcase
+    email_record = current_user.email_addresses.find_by(email: email)
+
+    unless email_record
+      pending_request = current_user.email_verification_requests.kept.find_by(email: email)
+      return redirect_to(my_settings_path, alert: "#{email} isn't linked to your account.") unless pending_request
+
+      pending_request.soft_delete!
+      return redirect_to(my_settings_path, notice: "Removed the pending verification for #{email}.")
+    end
+
+    unless current_user.can_delete_email_address?(email_record)
+      return redirect_to(my_settings_path, alert: "You can only unlink emails that are used for signing in.")
+    end
+
+    email_verification_request = current_user.email_verification_requests.find_by(email: email)
+
+    email_record.destroy!
+    email_verification_request&.soft_delete!
+
+    redirect_to my_settings_path, notice: "Unlinked #{email} from your account."
+  rescue ActiveRecord::RecordNotDestroyed => e
+    redirect_to my_settings_path, alert: "Couldn't unlink #{email}: #{e.record.errors.full_messages.join(', ')}."
+  end
+
+  def token
+    verification_request = EmailVerificationRequest.valid.find_by(token: params[:token])
+
+    if verification_request
+      verification_request.verify!
+      redirect_to my_settings_path, notice: "Successfully verified your email address!"
+      return
+    end
+
+    valid_token = SignInToken.where(token: params[:token], used_at: nil)
+                            .where("expires_at > ?", Time.current).first
+
+    if valid_token
+      valid_token.mark_used!
+      reset_session
+      session[:user_id] = valid_token.user_id
+      continue_url = safe_return_url(valid_token.continue_param)
+      session[:return_data] = (valid_token.return_data || {}).merge(build_return_data(continue_url))
+      if continue_url.present?
+        redirect_to continue_url, notice: "Successfully signed in!" # codeql[rb/url-redirection]
+      else
+        redirect_to root_path, notice: "Successfully signed in!"
+      end
+    else
+      redirect_to root_path, alert: "Invalid or expired link"
+    end
+  end
+
+  def impersonate
+    return unless require_admin!(alert: "You are not authorized to impersonate users")
+
+    user = User.find_by(id: params[:id])
+    return redirect_to(root_path, alert: "who?") unless user
+
+    return redirect_to(root_path, alert: "nice try, you cant do that") unless current_user.can_impersonate?(user)
+
+    session[:impersonater_user_id] ||= current_user.id
+    session[:user_id] = user.id
+    redirect_to root_path, notice: "Impersonating #{user.display_name}"
+  end
+
+  def stop_impersonating
+    session[:user_id] = session[:impersonater_user_id]
+    session[:impersonater_user_id] = nil
+    redirect_to root_path, notice: "Stopped impersonating"
+  end
+
+  def destroy
+    reset_session
+    redirect_to root_path, notice: "Signed out!"
+  end
+
+  private
+
+  def complete_oauth_sign_in(provider)
+    user = yield
+    preserved_return_data = session[:return_data]
+    reset_session
+    session[:user_id] = user.id
+    session[:return_data] = preserved_return_data if preserved_return_data
+    notice = "Signed in with #{provider}. Welcome!"
+
+    if user.previously_new_record?
+      redirect_to setup_path, notice: notice
+    elsif session[:return_data]&.dig("url").present?
+      redirect_to session[:return_data].delete("url"), notice: notice
+    else
+      redirect_to root_path, notice: notice
+    end
+  rescue OauthAuthentication::OauthIdentityError, HTTP::Error, JSON::ParserError, ActiveRecord::RecordInvalid => e
+    report_error(e, message: "#{provider} sign-in failed")
+    redirect_to signin_path, alert: "#{provider} sign-in failed. Please try again, or use another sign-in method."
+  end
+
+  def client_ip = request.headers["CF-Connecting-IP"].presence || request.remote_ip
+
+  def valid_oauth_state?(provider:, session_key:, received_nonce:)
+    expected_nonce = session[session_key]
+
+    if expected_nonce.blank? || received_nonce.blank?
+      Rails.logger.warn("#{provider} OAuth state missing expected=#{expected_nonce.present?} received=#{received_nonce.present?}")
+      return false
+    end
+
+    unless ActiveSupport::SecurityUtils.secure_compare(received_nonce.to_s, expected_nonce.to_s)
+      Rails.logger.warn("#{provider} OAuth state mismatch")
+      return false
+    end
+
+    # Invalid or stale callbacks must not consume a newer attempt's state.
+    session.delete(session_key)
+    true
+  end
+
+  # Handles OAuth callback errors. Returns true if a redirect was performed.
+  def handle_oauth_error(provider, redirect_path:, alert_label:)
+    return false if params[:error].blank?
+
+    if params[:error] == "access_denied"
+      redirect_to redirect_path, alert: "Sign in cancelled"
+      return true
+    end
+
+    report_message("#{provider} OAuth error: #{params[:error]}")
+    redirect_to redirect_path, alert: "Failed to authenticate with #{alert_label}. Error ID: #{Sentry.last_event_id}"
+    true
+  end
+end

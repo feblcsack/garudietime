@@ -1,0 +1,280 @@
+/*
+ * GarudieTime design system, following garudahacks.com: framed lavender grid,
+ * corner cubes, deep purple HUD surfaces and terminal windows.
+ *
+ * Ported to plain CSS from React components:
+ *   card spotlight and glowing border  https://ui.aceternity.com
+ *   blur text and logo loop            https://reactbits.dev
+ */
+
+:root {
+  --gt-line: #3f2968;
+  --gt-cube: #8e6ad8;
+  --gt-night: #1e0a3c;
+  --gt-night-text: #eae6ff;
+  --gt-cyan: #7cf5e9;
+}
+
+/* Chart series, validated for contrast and colour vision deficiency. */
+html[data-theme="garuda"] {
+  --gt-line: #dccbff;
+  --gt-cube: #c4a9ff;
+  --chart-1: #7c3aed;
+  --chart-2: #0f9d8a;
+  --chart-3: #d9750b;
+  --chart-4: #2f6fe0;
+  --chart-5: #d6336c;
+  --chart-6: #5c940d;
+  --chart-7: #b23ac4;
+  --chart-8: #c92a2a;
+  --chart-other: #9a8fb0;
+}
+
+:root,
+html[data-theme="garuda_dark"] {
+  --chart-1: #9b6dff;
+  --chart-2: #199e8d;
+  --chart-3: #d08219;
+  --chart-4: #4a85e8;
+  --chart-5: #e0567f;
+  --chart-6: #6f9e25;
+  --chart-7: #c061d1;
+  --chart-8: #e8605a;
+  --chart-other: #7a6f94;
+}
+
+/* The light theme keeps the portal's deep purple sidebar. */
+html[data-theme="garuda"] aside[data-nav-target="nav"] {
+  --color-dark: #221139;
+  --color-darker: #1a0c2e;
+  --color-darkless: #3a2460;
+  --color-surface: #221139;
+  --color-surface-100: #2b1747;
+  --color-surface-200: #3a2460;
+  --color-surface-300: #4c3278;
+  --color-surface-content: #f6f1ff;
+  --color-secondary: #b7a8cf;
+  --color-muted: #b7a8cf;
+  --color-text-muted: #b7a8cf;
+  --color-primary: #c4a9ff;
+  --color-on-primary: #221139;
+  --color-green: #5fe0a0;
+  --color-yellow: #ffd166;
+  --color-red: #fe636a;
+  color-scheme: dark;
+}
+
+html[data-theme^="garuda"] body {
+  background-color: var(--color-darker);
+}
+
+html[data-theme^="garuda"] .landing-page {
+  background-color: transparent;
+}
+
+@layer components {
+  /* Card: lavender frame, corner cubes, pointer spotlight and glowing edge. */
+  .gt-panel {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--gt-line);
+    border-radius: 0.5rem;
+    background-color: var(--color-surface);
+  }
+
+  .gt-panel::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--gt-cube), var(--gt-cube)) top left,
+      linear-gradient(var(--gt-cube), var(--gt-cube)) top right,
+      linear-gradient(var(--gt-cube), var(--gt-cube)) bottom left,
+      linear-gradient(var(--gt-cube), var(--gt-cube)) bottom right;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  .gt-panel::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--color-primary),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .gt-panel:hover::before {
+      opacity: 1;
+    }
+
+    .gt-panel:hover {
+      background-image: radial-gradient(
+        420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        color-mix(in srgb, var(--color-primary) 8%, transparent),
+        transparent 60%
+      );
+    }
+  }
+
+  .gt-panel-accent {
+    background-color: color-mix(
+      in srgb,
+      var(--color-primary) 9%,
+      var(--color-surface)
+    );
+  }
+
+  /* Deep purple HUD surface with a grid and corner brackets. */
+  .gt-hero {
+    --gt-bracket: color-mix(in srgb, var(--gt-cyan) 70%, transparent);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid #4c3278;
+    border-radius: 0.75rem;
+    color: var(--gt-night-text);
+    background:
+      radial-gradient(
+        90% 120% at 85% 0%,
+        rgb(142 71 214 / 0.55),
+        transparent 60%
+      ),
+      linear-gradient(rgb(196 169 255 / 0.09) 1px, transparent 1px) 0 0 / 28px
+        28px,
+      linear-gradient(90deg, rgb(196 169 255 / 0.09) 1px, transparent 1px) 0 0 /
+        28px 28px,
+      var(--gt-night);
+  }
+
+  .gt-hero::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--gt-bracket) 0 0) top left / 18px 2px,
+      linear-gradient(var(--gt-bracket) 0 0) top left / 2px 18px,
+      linear-gradient(var(--gt-bracket) 0 0) top right / 18px 2px,
+      linear-gradient(var(--gt-bracket) 0 0) top right / 2px 18px,
+      linear-gradient(var(--gt-bracket) 0 0) bottom left / 18px 2px,
+      linear-gradient(var(--gt-bracket) 0 0) bottom left / 2px 18px,
+      linear-gradient(var(--gt-bracket) 0 0) bottom right / 18px 2px,
+      linear-gradient(var(--gt-bracket) 0 0) bottom right / 2px 18px;
+    background-repeat: no-repeat;
+  }
+
+  .gt-eyebrow {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .gt-hero .gt-eyebrow {
+    color: var(--gt-cyan);
+  }
+
+  /* Diamond marker that sits on a grid line. */
+  .gt-diamond {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    transform: rotate(45deg);
+    border: 1px solid var(--gt-cube);
+    background-color: var(--color-darker);
+  }
+}
+
+/* Raised buttons from the event site. */
+html[data-theme^="garuda"] :is(a, button).bg-primary.font-semibold {
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--color-primary) 62%, black);
+}
+
+html[data-theme^="garuda"] :is(a, button).bg-primary.font-semibold:hover {
+  box-shadow: inset 0 3px 4px color-mix(in srgb, var(--color-primary) 62%, black);
+}
+
+main h1,
+.gt-display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+main table thead th {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+main :is(input, textarea, select):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 1px;
+}
+
+@keyframes gt-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -2deg;
+  }
+  50% {
+    translate: 0 -9px;
+    rotate: 2deg;
+  }
+}
+
+@keyframes gt-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    translate: 0 0.5em;
+  }
+}
+
+@keyframes gt-loop {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gt-float {
+    animation: gt-float 4.5s ease-in-out infinite;
+  }
+
+  .gt-blur-word {
+    animation: gt-blur-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .gt-loop-track {
+    animation: gt-loop 38s linear infinite;
+  }
+
+  .gt-loop:hover .gt-loop-track {
+    animation-play-state: paused;
+  }
+}
