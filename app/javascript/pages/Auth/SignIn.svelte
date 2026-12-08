@@ -29,48 +29,28 @@
   <title>{page_title}</title>
 </svelte:head>
 
-<div class="flex min-h-dvh w-full items-center justify-center px-4 py-8">
-  <div
-    class="gt-panel grid w-full max-w-4xl overflow-hidden lg:grid-cols-[1fr_1.1fr]"
-  >
-    <div
-      class="gt-hero m-3 hidden flex-col items-center justify-center gap-5 p-8 text-center lg:flex"
-    >
-      <Garudie pose="laptop" class="w-48" />
-      <p class="gt-eyebrow">Garuda Hacks</p>
-      <p class="gt-display text-3xl leading-tight">
-        Every hour you build, counted.
-      </p>
-    </div>
+<div
+  class="flex min-h-dvh w-full flex-col items-center justify-center px-4 py-8"
+>
+  <div class="gt-panel flex w-full max-w-sm flex-col items-center p-6 sm:p-8">
+    <Garudie pose="laptop" class="mb-3 w-24" />
+    <h1 class="text-xl font-semibold">Sign in to GarudieTime</h1>
+    <p class="mt-1 mb-6 text-sm text-secondary">By Garuda Hacks</p>
 
-    <div class="flex flex-col items-center justify-center p-8 sm:p-12">
-      <Link href="/" class="mb-2 inline-flex items-center gap-3">
-        <img
-          src="/images/new-icon-rounded.png"
-          class="h-11 w-11 rounded-lg"
-          alt=""
-        />
-        <span class="text-2xl font-extrabold tracking-tight">GarudieTime</span>
-      </Link>
-      <h1 class="mb-8 text-sm text-secondary">
-        Sign in to see your coding time
-      </h1>
-
-      <AuthForm
-        {sign_in_email}
-        {show_dev_tool}
-        {dev_magic_link}
-        {csrf_token}
-        redirect_to="signin"
-        {continue_param}
-      />
-
-      <Link
-        href="/"
-        class="mt-5 text-sm text-secondary transition-colors hover:text-primary"
-      >
-        ← Back to home
-      </Link>
-    </div>
+    <AuthForm
+      {sign_in_email}
+      {show_dev_tool}
+      {dev_magic_link}
+      {csrf_token}
+      redirect_to="signin"
+      {continue_param}
+    />
   </div>
+
+  <Link
+    href="/"
+    class="mt-4 text-sm text-secondary transition-colors hover:text-primary"
+  >
+    Back to home
+  </Link>
 </div>

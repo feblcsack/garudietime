@@ -101,7 +101,7 @@
       name="user[leaderboard_opt_out]"
       bind:checked={user.leaderboard_opt_out}
       label="Opt out of leaderboards"
-      description="Hide me from all leaderboards, including country rankings and Sailor's Log. Your coding activity will still be tracked. Uncheck to rejoin."
+      description="Hide me from all leaderboards, including country rankings. Your coding activity will still be tracked. Uncheck to rejoin."
       align="start"
     />
   </Form>
@@ -167,9 +167,7 @@
 >
   {#if rotated_api_key}
     <div class="rounded-md border border-surface-200 bg-darker p-3">
-      <p class="text-xs font-semibold uppercase tracking-wide text-muted">
-        New API key
-      </p>
+      <p class="text-xs font-semibold text-muted">New API key</p>
       <code class="mt-2 block break-all text-sm text-surface-content"
         >{rotated_api_key}</code
       >

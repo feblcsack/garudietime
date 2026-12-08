@@ -19,6 +19,7 @@ class UsersController < InertiaController
     render inertia: "Setup/Index", props: {
       current_user_api_key: ensure_api_key.token,
       api_url: hackatime_api_url,
+      vscode_extension: VscodeExtension.current.to_h,
       setup_os: detect_setup_os(request.user_agent).to_s,
       skip_setup_flow: skip_setup_flow,
       return_url: session.dig(:return_data, "url"),

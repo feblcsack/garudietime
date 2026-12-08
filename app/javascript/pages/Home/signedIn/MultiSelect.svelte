@@ -26,7 +26,7 @@
 
   let displayText = $derived(
     selected.length === 0
-      ? `Filter by ${label}...`
+      ? label
       : selected.length === 1
         ? selected[0]
         : `${selected.length} selected`,
@@ -48,7 +48,7 @@
   {#snippet content()}
     <input
       type="text"
-      placeholder="Search..."
+      placeholder="Search"
       class="mb-2 h-10 w-full rounded-lg border border-surface-content/20 bg-dark px-3 text-sm text-surface-content placeholder:text-secondary/60 transition-colors duration-150 focus:border-primary/70 focus:outline-none focus:ring-2 focus:ring-primary/45 focus:ring-offset-1 focus:ring-offset-dark"
       bind:value={search}
     />

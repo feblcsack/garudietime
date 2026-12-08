@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Link } from "@inertiajs/svelte";
   import CountryFlag from "../../../components/CountryFlag.svelte";
-  import Twemoji from "../../../components/Twemoji.svelte";
+  import { Icon, GlobeAlt, Flag } from "svelte-hero-icons";
   import type { LeaderboardCountry } from "../../../types";
   import { tabClass } from "../utils";
   import { leaderboards } from "../../../api";
@@ -32,7 +32,7 @@
     class={`${tabClass(scope === "global")} inline-flex items-center justify-center gap-2`}
     preserveScroll
   >
-    <Twemoji emoji="🌐" alt="Globe" class="inline-block w-5 h-5" />
+    <Icon src={GlobeAlt} size="16" aria-hidden="true" />
     <span class="hidden sm:inline">Global</span>
   </Link>
 
@@ -51,18 +51,14 @@
     <span
       class="text-center px-4 py-2 rounded-full text-sm font-medium text-muted/60 bg-darker cursor-not-allowed whitespace-nowrap inline-flex items-center justify-center gap-2"
     >
-      <Twemoji
-        emoji="🏳️"
-        alt="No country"
-        class="inline-block w-5 h-5 opacity-60"
-      />
+      <Icon src={Flag} size="16" aria-hidden="true" />
       <span class="hidden sm:inline">Country</span>
     </span>
   {/if}
 </div>
 
 <div class="inline-flex rounded-full bg-darkless p-1 gap-1">
-  {#each [{ key: "daily", short: "24h", long: "Last 24 Hours" }, { key: "last_7_days", short: "7d", long: "Last 7 Days" }] as p}
+  {#each [{ key: "daily", short: "24h", long: "Last 24 hours" }, { key: "last_7_days", short: "7d", long: "Last 7 days" }] as p}
     <Link
       href={path({ period_type: p.key, scope })}
       component="Leaderboards/Index"

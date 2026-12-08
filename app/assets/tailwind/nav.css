@@ -9,13 +9,9 @@ aside[data-nav-target="nav"] .user-info {
   @apply min-h-10;
 }
 
-.nav-link-active {
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--color-primary) 62%, black);
-}
-
 aside[data-nav-target="nav"] a.block,
 aside[data-nav-target="nav"] button.block {
-  @apply flex min-h-10 w-full items-center justify-between rounded-lg px-3 py-2 text-left no-underline transition-[background-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.96];
+  @apply flex min-h-9 w-full items-center justify-between rounded-lg px-3 py-1.5 text-left no-underline transition-[background-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)];
 }
 
 aside[data-nav-target="nav"] a.block.bg-primary\/20,

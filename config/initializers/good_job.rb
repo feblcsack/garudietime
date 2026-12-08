@@ -43,11 +43,6 @@ Rails.application.configure do
     #   cron: "* * * * *",
     #   class: "CleanupExpiredEmailVerificationRequestsJob"
     # },
-    cache_active_user_graph_data_job: {
-      cron: "*/10 * * * *",
-      class: "Cache::ActiveUsersGraphDataJob",
-      kwargs: { force_reload: true }
-    },
     cache_currently_hacking: {
       cron: "* * * * *",
       class: "Cache::CurrentlyHackingJob",
@@ -66,11 +61,6 @@ Rails.application.configure do
     cache_minutes_logged: {
       cron: "* * * * *",
       class: "Cache::MinutesLoggedJob",
-      kwargs: { force_reload: true }
-    },
-    cache_heartbeat_counts: {
-      cron: "* * * * *",
-      class: "Cache::HeartbeatCountsJob",
       kwargs: { force_reload: true }
     },
     weekly_summary_email: {

@@ -189,9 +189,7 @@
   footerClass="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
 >
   <div class="flex items-center justify-between gap-3">
-    <p
-      class="text-xs font-semibold uppercase tracking-wider text-secondary/80 sm:text-sm"
-    >
+    <p class="text-xs font-semibold text-secondary/80 sm:text-sm">
       {goals.length} Active Goal{goals.length === 1 ? "" : "s"}
     </p>
   </div>

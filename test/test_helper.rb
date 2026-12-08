@@ -9,6 +9,15 @@ module ActiveSupport
     parallelize(workers: ENV.fetch("PARALLEL_WORKERS", 2).to_i)
 
     include FactoryBot::Syntax::Methods
+
+    # Sets environment variables for the block; a nil value removes one.
+    def with_env(values)
+      previous = values.keys.index_with { |key| ENV[key] }
+      values.each { |key, value| ENV[key] = value }
+      yield
+    ensure
+      previous&.each { |key, value| ENV[key] = value }
+    end
   end
 end
 

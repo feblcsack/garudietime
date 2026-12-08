@@ -210,10 +210,7 @@
   <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-4">
       <div>
-        <p class="gt-eyebrow mb-2 flex items-center gap-2">
-          <span class="gt-diamond"></span>Workspace
-        </p>
-        <h1 class="text-2xl text-surface-content sm:text-3xl">My Projects</h1>
+        <h1 class="text-xl text-surface-content">Projects</h1>
       </div>
       {#if archived_count > 0}
         <div class="project-toggle-group">

@@ -2,7 +2,6 @@
   import { usePoll } from "@inertiajs/svelte";
   import { untrack } from "svelte";
   import CurrentlyHackingPanel from "../components/CurrentlyHackingPanel.svelte";
-  import { trackSpotlight } from "../components/ui/spotlight";
   import FlashMessages from "./app/FlashMessages.svelte";
   import Sidebar from "./app/Sidebar.svelte";
   import Footer from "./app/Footer.svelte";
@@ -54,13 +53,10 @@
       ?.setAttribute("content", layout.theme.theme_color);
   });
 
-  let stopSpotlight: (() => void) | undefined;
-
   onMount(() => {
     if (!isBrowser) return;
     handleResize();
     window.addEventListener("resize", handleResize);
-    stopSpotlight = trackSpotlight();
     document.addEventListener("keydown", handleKeydown);
   });
 
@@ -68,7 +64,6 @@
     if (!isBrowser) return;
     window.removeEventListener("resize", handleResize);
     document.removeEventListener("keydown", handleKeydown);
-    stopSpotlight?.();
   });
 </script>
 
@@ -91,7 +86,7 @@
     : ""}
 >
   <div
-    class={`mx-auto w-full min-w-0 ${layout.full_width ? "" : "max-w-7xl border-x border-[var(--gt-line)] p-4 pt-16 md:p-8 lg:pt-8"}`}
+    class={`mx-auto w-full min-w-0 ${layout.full_width ? "" : "max-w-7xl p-0 pt-12 md:p-2 lg:pt-0"}`}
   >
     {@render children?.()}
 

@@ -10,6 +10,7 @@ class InertiaController < ApplicationController
       nav: inertia_nav_props,
       footer: inertia_footer_props,
       theme: inertia_theme_props,
+      event: HackathonEvent.current&.as_props,
       csp_nonce: content_security_policy_nonce,
       csrf_token: form_authenticity_token,
       hide_sidebar: false,
@@ -150,24 +151,9 @@ class InertiaController < ApplicationController
   end
 
   def inertia_footer_props
-    h = ApplicationController.helpers
-    hours = active_users_graph_data.map { |entry| { height: entry[:height], users: entry[:users] } }
-    heartbeat_counts = Cache::HeartbeatCountsJob.perform_now
-
-    props = {
+    {
       git_version: Rails.application.config.git_version,
-      commit_link: Rails.application.config.commit_link,
-      server_start_time_ago: h.time_ago_in_words(Rails.application.config.server_start_time),
-      heartbeat_recent_count: heartbeat_counts[:recent_count],
-      heartbeat_recent_imported_count: heartbeat_counts[:recent_imported_count],
-      active_users_graph: hours
+      commit_link: Rails.application.config.commit_link
     }
-
-    props[:query_stats] = {
-      count: QueryCount::Counter.counter,
-      cache_count: QueryCount::Counter.counter_cache
-    } if current_user&.can_view_query_stats?
-
-    props
   end
 end

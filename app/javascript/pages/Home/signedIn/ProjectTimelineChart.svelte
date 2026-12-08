@@ -229,14 +229,14 @@
   });
 </script>
 
-<div class="gt-panel flex min-h-[400px] flex-col p-6">
+<div class="gt-panel flex h-full flex-col p-4">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h2 class="text-base font-bold text-surface-content">Project Timeline</h2>
+    <h2 class="text-sm font-semibold text-surface-content">Weekly activity</h2>
     <ul class="flex flex-wrap gap-x-4 gap-y-1">
       {#each chartSeries as series (series.key)}
         <li class="flex items-center gap-1.5 text-xs text-muted">
           <span
-            class="h-2 w-2 rotate-45 rounded-[2px]"
+            class="h-2 w-2 rounded-[2px]"
             style:background-color={series.color}
           ></span>
           {series.label}
@@ -245,7 +245,7 @@
     </ul>
   </div>
   {#if data.length > 0 && chartSeries.length > 0}
-    <div class="h-[350px]">
+    <div class="h-[260px]">
       {#if typeof window !== "undefined"}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div

@@ -19,7 +19,7 @@
 
 {#snippet statTile(label: string, value: string)}
   <div class="rounded-md border border-surface-200 bg-darker px-3 py-3">
-    <p class="text-xs uppercase tracking-wide text-muted">{label}</p>
+    <p class="text-xs text-muted">{label}</p>
     <p class="mt-1 text-lg font-semibold tabular-nums text-surface-content">
       {value}
     </p>

@@ -57,8 +57,8 @@
   {/if}
 
   <div class="gt-panel p-6 text-center">
-    <Garudie pose="celebrate" class="mx-auto mb-3 w-28" />
-    <h1 class="gt-display mb-2 text-2xl">You're all set!</h1>
+    <Garudie pose="celebrate" class="mx-auto mb-3 w-20" />
+    <h1 class="mb-2 text-xl">You're all set</h1>
     <p class="mb-8 text-sm">
       GarudieTime is configured and tracking your code.
     </p>

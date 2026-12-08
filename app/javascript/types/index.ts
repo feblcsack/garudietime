@@ -47,14 +47,6 @@ export type LayoutNav = {
 export type Footer = {
   git_version: string;
   commit_link: string;
-  server_start_time_ago: string;
-  heartbeat_recent_count: number;
-  heartbeat_recent_imported_count: number;
-  query_stats?: {
-    count: number;
-    cache_count: number;
-  };
-  active_users_graph: { height: number; users: number }[];
 };
 
 export type CurrentlyHackingUser = {
@@ -64,7 +56,20 @@ export type CurrentlyHackingUser = {
   active_project?: { name: string; repo_url?: string | null };
 };
 
+export type HackathonEvent = {
+  name: string;
+  starts_at: string;
+  ends_at: string;
+};
+
+export type VscodeExtension = {
+  id: string;
+  name: string;
+  own: boolean;
+};
+
 export type LayoutProps = {
+  event?: HackathonEvent | null;
   nav: LayoutNav;
   footer: Footer;
   theme: {

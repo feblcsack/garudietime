@@ -26,7 +26,6 @@
 
 <div class="mx-auto w-full max-w-2xl py-8">
   <PageHeader
-    eyebrow="Account"
     title="Account scheduled for deletion"
     description="We're sorry to see you go."
   />

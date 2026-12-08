@@ -9,5 +9,5 @@
   src={`/images/garudie/garudie-${pose}.png`}
   alt=""
   aria-hidden="true"
-  class={`gt-float pointer-events-none h-auto select-none ${className}`}
+  class={`pointer-events-none h-auto select-none ${className}`}
 />

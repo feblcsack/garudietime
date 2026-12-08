@@ -48,7 +48,7 @@
   }
 
   function periodTimeLeft(g: Goal) {
-    if (g.complete) return "Done!";
+    if (g.complete) return "Done";
     const diffMs = new Date(g.period_end).getTime() - Date.now();
     if (diffMs <= 0) return "Period ended";
     const diffHours = diffMs / 3_600_000;
@@ -74,7 +74,7 @@
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
             <p
-              class="text-2xl font-bold tracking-tight {goal.complete
+              class="text-xl font-semibold {goal.complete
                 ? 'text-success'
                 : 'text-surface-content'}"
             >

@@ -63,7 +63,7 @@
 </script>
 
 <article
-  class="gt-panel motion-lift flex min-h-36 min-w-0 flex-col overflow-hidden p-5 {projectHref
+  class="gt-panel flex min-h-32 min-w-0 flex-col overflow-hidden p-4 {projectHref
     ? 'cursor-pointer'
     : ''}"
 >
@@ -77,7 +77,7 @@
   <div class="grid gap-3">
     <div class="flex min-w-0 items-start justify-between gap-3">
       <h3
-        class="min-w-0 flex-1 truncate text-xl font-bold tracking-tight text-surface-content"
+        class="min-w-0 flex-1 truncate text-base font-semibold text-surface-content"
         title={project.name}
       >
         {project.name}

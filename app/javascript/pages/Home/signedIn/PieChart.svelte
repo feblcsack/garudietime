@@ -150,12 +150,14 @@
   };
 </script>
 
-<div class="gt-panel flex h-full min-w-0 flex-col p-6">
-  <h2 class="mb-4 text-base font-bold text-surface-content">{title}</h2>
+<div class="gt-panel flex h-full min-w-0 flex-col p-4">
+  <h2 class="mb-3 text-sm font-semibold text-surface-content">{title}</h2>
   <div class="hackatime-pie-chart min-w-0 flex-1">
     {#if data.length > 0}
-      <div class="flex h-full flex-col items-center gap-6 sm:flex-row">
-        <div class="relative h-48 w-48 shrink-0">
+      <div
+        class="flex h-full flex-col items-center gap-3 sm:flex-row lg:flex-col xl:flex-row"
+      >
+        <div class="relative h-32 w-32 shrink-0">
           <svg
             class="h-full w-full"
             viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -188,9 +190,9 @@
             </g>
           </svg>
           <div
-            class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center"
+            class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center"
           >
-            <span class="text-lg font-extrabold tabular-nums">
+            <span class="text-sm font-semibold tabular-nums">
               {secondsToDisplay(focused?.value ?? total)}
             </span>
             <span class="w-full truncate text-xs text-muted">
@@ -212,7 +214,7 @@
               onblur={hideTooltip}
             >
               <span
-                class="h-2.5 w-2.5 shrink-0 rotate-45 rounded-[2px]"
+                class="h-2 w-2 shrink-0 rounded-[2px]"
                 style:background-color={colorFor(datum)}
               ></span>
               <span class="min-w-0 flex-1 truncate font-medium"

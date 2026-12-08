@@ -11,11 +11,7 @@
 </svelte:head>
 
 <div class="mx-auto max-w-4xl space-y-4">
-  <PageHeader
-    eyebrow="Developers"
-    title={props.heading}
-    description={props.subheading}
-  />
+  <PageHeader title={props.heading} description={props.subheading} />
 
   <Form {...props} />
 </div>

@@ -53,7 +53,7 @@
   };
 
   const linkCls = (active?: boolean, tool = "") =>
-    `group flex min-h-10 w-full items-center gap-3 rounded-md border px-3 py-2 text-sm transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] ${active ? "nav-link-active border-[#c4a9ff]/60 bg-primary text-on-primary font-bold" : "border-transparent text-surface-content/85 hover:border-surface-200 hover:bg-surface-100 hover:text-surface-content"}${tool ? ` ${tool}` : ""}`;
+    `group flex min-h-9 w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${active ? "bg-primary text-on-primary font-semibold" : "text-surface-content/85 hover:bg-surface-100 hover:text-surface-content"}${tool ? ` ${tool}` : ""}`;
 
   const cacheFor = (link: NavLink): string | [string, string] =>
     link.label === "Docs" || link.label === "Extensions"
@@ -83,7 +83,6 @@
   <Icon
     src={icons[link.label] ?? ShieldCheck}
     size="18"
-    solid={link.active}
     class="shrink-0"
     aria-hidden="true"
   />
@@ -150,9 +149,7 @@
     >
       <img src="/images/new-icon-rounded.png" alt="" class="h-9 w-9" />
       <span class="min-w-0 leading-tight">
-        <span class="block text-base font-extrabold tracking-tight"
-          >GarudieTime</span
-        >
+        <span class="block text-base font-semibold">GarudieTime</span>
         <span class="block text-[11px] text-muted">by Garuda Hacks</span>
       </span>
     </Link>
@@ -165,12 +162,12 @@
       >
     {/if}
 
-    <nav class="space-y-1">
+    <nav class="space-y-0.5">
       {#each nav.links as link}{@render item(link)}{/each}
 
       {#if hasAdminLinks}
-        <p class="gt-eyebrow px-3 pb-1 pt-4">Admin</p>
-        <div class="space-y-1">
+        <p class="gt-label px-3 pb-1 pt-4">Admin</p>
+        <div class="space-y-0.5">
           {#each adminSections as { links, tool }}
             {#each links as link}{@render item(link, tool)}{/each}
           {/each}

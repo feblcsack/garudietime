@@ -1,24 +1,26 @@
 <script lang="ts">
+  import { page } from "@inertiajs/svelte";
   import { RadioGroup } from "bits-ui";
   import Button from "../../../components/Button.svelte";
 
-  const INTERVALS = [
+  const PRESETS = [
     { key: "today", label: "Today" },
     { key: "yesterday", label: "Yesterday" },
-    { key: "this_week", label: "This Week" },
-    { key: "last_7_days", label: "Last 7 Days" },
-    { key: "this_month", label: "This Month" },
-    { key: "last_30_days", label: "Last 30 Days" },
-    { key: "this_year", label: "This Year" },
-    { key: "last_12_months", label: "Last 12 Months" },
-    { key: "stardance", label: "Stardance" },
-    { key: "flavortown", label: "Flavortown" },
-    { key: "summer_of_making", label: "Summer of Making" },
-    { key: "high_seas", label: "High Seas" },
-    { key: "low_skies", label: "Low Skies" },
-    { key: "scrapyard", label: "Scrapyard Global" },
-    { key: "", label: "All Time" },
-  ] as const;
+    { key: "this_week", label: "This week" },
+    { key: "last_7_days", label: "Last 7 days" },
+    { key: "this_month", label: "This month" },
+    { key: "last_30_days", label: "Last 30 days" },
+    { key: "this_year", label: "This year" },
+    { key: "last_12_months", label: "Last 12 months" },
+    { key: "", label: "All time" },
+  ];
+
+  const hasEvent = $derived(
+    Boolean((page.props.layout as { event?: unknown })?.event),
+  );
+  const intervals = $derived(
+    hasEvent ? [{ key: "hackathon", label: "Hackathon" }, ...PRESETS] : PRESETS,
+  );
 
   const DATE_INPUT_CLS =
     "ml-2 h-9 rounded-md border border-surface-content/20 bg-dark px-3 text-sm text-muted transition-colors duration-150 focus:border-primary/70 focus:outline-none focus:ring-2 focus:ring-primary/45 focus:ring-offset-1 focus:ring-offset-dark";
@@ -62,7 +64,7 @@
     onValueChange={selectInterval}
     class="flex flex-col gap-1 overflow-hidden"
   >
-    {#each INTERVALS as interval}
+    {#each intervals as interval (interval.key)}
       <RadioGroup.Item
         value={interval.key}
         class="flex w-full items-center rounded-md px-3 py-2 text-left text-sm text-muted outline-none transition-all duration-150 hover:bg-surface-100/60 hover:text-surface-content data-[highlighted]:bg-surface-100/70 data-[state=checked]:bg-primary/12 data-[state=checked]:text-surface-content"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TerminalWindow from "../../../components/ui/TerminalWindow.svelte";
+  import Button from "../../../components/Button.svelte";
 
   interface Props {
     code: string;
@@ -19,17 +19,17 @@
   }
 </script>
 
-<TerminalWindow {title}>
-  {#snippet actions()}
-    <button
-      type="button"
-      onclick={copy}
-      class="cursor-pointer rounded border border-[#2a2140] px-2.5 py-1 font-mono text-xs text-[#d8cef0] hover:border-[#c4a9ff]"
-    >
-      {copied ? "Copied!" : "Copy"}
-    </button>
-  {/snippet}
-  <pre class="text-sm break-all whitespace-pre-wrap text-[#7cf5e9]"><code
+<div class="gt-panel overflow-hidden text-left">
+  <div
+    class="flex items-center justify-between gap-3 border-b border-[var(--gt-line)] py-1.5 pr-1.5 pl-4"
+  >
+    <span class="gt-label">{title}</span>
+    <Button type="button" variant="surface" size="xs" onclick={copy}>
+      {copied ? "Copied" : "Copy"}
+    </Button>
+  </div>
+  <pre
+    class="overflow-x-auto px-4 py-3 text-xs leading-5 break-all whitespace-pre-wrap text-surface-content"><code
       >{code}</code
     ></pre>
-</TerminalWindow>
+</div>

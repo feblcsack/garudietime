@@ -5,10 +5,6 @@ class StaticPagesController < InertiaController
 
   def index
     if current_user
-      flavor_texts = FlavorText.motto + FlavorText.conditional_mottos(current_user)
-      flavor_texts += FlavorText.rare_motto if Random.rand(10) < 1
-      @flavor_text = flavor_texts.sample
-
       if params[:date].present?
         d = Date.parse(params[:date]) rescue nil
         return redirect_to "/my/projects?interval=custom&from=#{d}&to=#{d}" if d
@@ -64,12 +60,19 @@ class StaticPagesController < InertiaController
   def signed_in_props
     dashboard_stats = initial_dashboard_stats_prop
     {
-      flavor_text: @flavor_text.to_s,
+      event_seconds: event_seconds,
       trust_level_red: current_user&.trust_level == "red",
       show_wakatime_setup_notice: !!@show_wakatime_setup_notice,
       github_uid_blank: current_user&.github_uid.blank?,
       dashboard_stats: dashboard_stats || InertiaRails.defer { dashboard_stats_payload }
     }
+  end
+
+  # Time built during the configured hackathon, nil when there is none.
+  def event_seconds
+    return unless HackathonEvent.current
+
+    current_user.heartbeats.filter_by_time_range(:hackathon).duration_seconds
   end
 
   def dashboard_stats_payload
@@ -84,7 +87,6 @@ class StaticPagesController < InertiaController
   def signed_out_props
     {
       page_title: @page_title,
-      flavor_text: @flavor_text.to_s,
       sign_in_email: params[:sign_in_email].present?,
       show_dev_tool: Rails.env.development?,
       dev_magic_link: (Rails.env.development? ? session.delete(:dev_magic_link) : nil),

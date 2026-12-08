@@ -49,7 +49,6 @@
 <svelte:head><title>Trust level logs · Admin | GarudieTime</title></svelte:head>
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
   <PageHeader
-    eyebrow="Admin"
     title="Trust level logs"
     description="Every trust level change made by an admin."
   />

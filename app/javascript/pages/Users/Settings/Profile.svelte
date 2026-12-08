@@ -198,13 +198,13 @@
               <span>{email.email}</span>
               {#if email.pending}
                 <span
-                  class="rounded-md border border-surface-200 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted"
+                  class="rounded-md border border-surface-200 px-1.5 py-0.5 text-[10px] text-muted"
                 >
                   Unverified
                 </span>
                 {#if email.expired}
                   <span
-                    class="rounded-md border border-surface-200 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted"
+                    class="rounded-md border border-surface-200 px-1.5 py-0.5 text-[10px] text-muted"
                   >
                     Expired
                   </span>

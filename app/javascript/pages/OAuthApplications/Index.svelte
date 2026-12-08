@@ -36,12 +36,7 @@
 <div class="space-y-6">
   <header class="flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
-      <p class="gt-eyebrow mb-2 flex items-center gap-2">
-        <span class="gt-diamond"></span>Developers
-      </p>
-      <h1 class="mb-1 text-2xl text-surface-content sm:mb-2 sm:text-3xl">
-        Your applications
-      </h1>
+      <h1 class="mb-1 text-xl text-surface-content">Your applications</h1>
       <p class="text-sm sm:text-base text-muted">
         Manage your OAuth applications that integrate with GarudieTime.
       </p>

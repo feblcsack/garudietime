@@ -98,7 +98,6 @@
 <div>
   <div class="mb-6 sm:mb-8 space-y-4">
     <PageHeader
-      eyebrow="Hackers"
       title="Leaderboards"
       description="Who has been building the most."
       class="mb-0"

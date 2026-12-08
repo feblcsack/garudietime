@@ -9,13 +9,13 @@ class SetupTest < ApplicationSystemTestCase
   test "old wakatime_setup routes redirect to /setup" do
     visit "/my/wakatime_setup"
     assert_current_path "/setup"
-    assert_text "Welcome to GarudieTime!"
+    assert_text "Welcome to GarudieTime"
   end
 
   test "terminal flow shows the setup command with per-OS tabs" do
     visit setup_path
 
-    assert_text "Welcome to GarudieTime!"
+    assert_text "Welcome to GarudieTime"
     click_on "Yes, I have an editor installed"
 
     assert_text "Are you comfortable with pasting a setup script in your terminal, or would you like to manually install each extension?"
@@ -42,7 +42,7 @@ class SetupTest < ApplicationSystemTestCase
     assert_text "curl -fsSL"
     assert_text "type wsl"
 
-    click_on "I'm done!"
+    click_on "I'm done"
     assert_text "Fair Play Policy"
   end
 
@@ -62,7 +62,19 @@ class SetupTest < ApplicationSystemTestCase
     click_on "Next: connect to GarudieTime"
     assert_text "feblcsack/garudietime-setup"
 
-    click_on "I'm done!"
+    click_on "I'm done"
     assert_text "Fair Play Policy"
+  end
+
+  test "a configured GarudieTime extension replaces the Hackatime one" do
+    with_env("VSCODE_EXTENSION_ID" => "garudahacks.garudietime") do
+      visit setup_path(step: "vscode-steps")
+
+      assert_link "2. Connect VS Code", href: /\Avscode:\/\/garudahacks\.garudietime\/connect\?url=.+&key=/
+      assert_no_text "Hackatime Login"
+
+      click_on "Use the setup command instead"
+      assert_text "--vscode-extension=garudahacks.garudietime"
+    end
   end
 end

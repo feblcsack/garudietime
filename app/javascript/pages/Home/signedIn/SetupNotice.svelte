@@ -4,13 +4,12 @@
 </script>
 
 <div
-  class="gt-panel gt-panel-accent mb-6 flex flex-col gap-3 p-5 text-left md:flex-row md:items-center md:justify-between"
+  class="gt-panel gt-panel-accent mb-3 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
 >
-  <p class="m-0 text-base font-medium text-surface-content">
-    Finish setup once and we&apos;ll start tracking your coding time
-    automatically.
+  <p class="m-0 text-surface-content">
+    Set up your editor once and your coding time is tracked automatically
   </p>
-  <Button href={users.setup.path()} size="lg" class="w-full shrink-0 md:w-auto">
-    Let&apos;s setup GarudieTime! Click me :D
+  <Button href={users.setup.path()} size="sm" class="shrink-0">
+    Set up editor
   </Button>
 </div>

@@ -43,7 +43,7 @@
     primary:
       "bg-primary border border-primary text-on-primary hover:opacity-90",
     surface:
-      "bg-surface border border-[var(--gt-cube)] text-surface-content hover:bg-surface-200",
+      "bg-surface border border-surface-300 text-surface-content hover:bg-surface-200",
     dark: "bg-dark border border-darkless text-surface-content hover:bg-darkless",
     outlinePrimary: "border border-primary text-primary hover:bg-primary/10",
   };

@@ -4,18 +4,20 @@
   import Garudie from "../../../components/ui/Garudie.svelte";
 </script>
 
-<section class="w-full border-t border-[var(--gt-line)] px-6 py-20">
+<section class="w-full px-6 py-12">
   <div
-    class="gt-hero mx-auto flex max-w-[1100px] flex-col items-center gap-6 px-8 py-14 text-center"
+    class="gt-panel gt-panel-accent mx-auto flex max-w-[960px] flex-wrap items-center gap-4 p-6"
   >
-    <Garudie pose="celebrate" class="w-32" />
-    <h2 class="gt-display text-3xl md:text-4xl">Ready to build?</h2>
-    <p class="max-w-[48ch] text-lg opacity-85">
-      Set up your editor before the hackathon starts, so every hour counts.
-    </p>
+    <Garudie pose="celebrate" class="w-20" />
+    <div class="min-w-0 flex-1">
+      <h2 class="text-xl font-semibold">Set up before the hackathon starts</h2>
+      <p class="mt-1 text-sm text-secondary">
+        Only time recorded by a connected editor is counted
+      </p>
+    </div>
     <Link
       href={staticPages.signin.path()}
-      class="rounded-md bg-primary px-8 py-3.5 text-lg font-semibold text-on-primary"
+      class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-on-primary transition-opacity hover:opacity-90"
     >
       Create your account
     </Link>

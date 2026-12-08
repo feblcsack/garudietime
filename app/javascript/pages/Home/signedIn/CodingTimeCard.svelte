@@ -55,10 +55,10 @@
   );
 </script>
 
-<section class="gt-panel flex min-h-64 flex-col p-4 sm:p-6">
+<section class="gt-panel flex h-full flex-col p-4">
   <div>
-    <h3 class="text-base font-bold text-surface-content">
-      {periodAverage ? "Average Coding Time Per Day" : "Coding Time Today"}
+    <h3 class="text-sm font-semibold text-surface-content">
+      {periodAverage ? "Average per day" : "Today vs usual"}
     </h3>
     <p class="text-sm text-surface-content/55">
       {periodAverage
@@ -68,15 +68,15 @@
   </div>
 
   {#if periodAverage}
-    <div class="my-auto flex flex-col items-center py-8 text-center">
-      <p class="text-4xl font-semibold tabular-nums text-primary">
+    <div class="my-auto flex flex-col items-center py-4 text-center">
+      <p class="text-2xl font-semibold tabular-nums text-primary">
         {secondsToDisplay(periodAverage.average_seconds)}
       </p>
       <p class="mt-2 text-sm text-surface-content/55">
         per day across {periodAverage.day_count}
         {periodAverage.day_count === 1 ? "day" : "days"}
       </p>
-      <p class="mt-4 text-sm text-surface-content/50">
+      <p class="mt-2 text-sm text-surface-content/50">
         <span class="font-medium text-surface-content/75">
           {secondsToDisplay(periodAverage.total_seconds)}
         </span>

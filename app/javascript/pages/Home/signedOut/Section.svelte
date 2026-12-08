@@ -3,34 +3,25 @@
 
   let {
     id,
-    eyebrow,
     title,
     description = "",
     children,
   }: {
     id?: string;
-    eyebrow: string;
     title: string;
     description?: string;
     children: Snippet;
   } = $props();
 </script>
 
-<section
-  {id}
-  class="w-full scroll-mt-24 border-t border-[var(--gt-line)] py-20"
->
-  <div class="mx-auto max-w-[1100px] px-6">
-    <div class="mx-auto mb-12 max-w-2xl text-center">
-      <p class="gt-eyebrow mb-3 flex items-center justify-center gap-2">
-        <span class="gt-diamond"></span>{eyebrow}<span class="gt-diamond"
-        ></span>
-      </p>
-      <h2 class="gt-display text-3xl text-surface-content md:text-4xl">
+<section {id} class="w-full scroll-mt-24 px-6 py-12">
+  <div class="mx-auto max-w-[960px]">
+    <div class="mb-8 max-w-xl">
+      <h2 class="text-2xl font-semibold text-surface-content md:text-3xl">
         {title}
       </h2>
       {#if description}
-        <p class="mt-4 text-lg text-pretty text-secondary">{description}</p>
+        <p class="mt-2 text-pretty text-secondary">{description}</p>
       {/if}
     </div>
     {@render children()}

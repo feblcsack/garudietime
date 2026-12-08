@@ -21,11 +21,7 @@
 
 <svelte:head><title>Admin API key · Admin | GarudieTime</title></svelte:head>
 <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-  <PageHeader
-    eyebrow="Admin"
-    title={api_key.name}
-    description="Details of this admin API key."
-  >
+  <PageHeader title={api_key.name} description="Details of this admin API key.">
     {#snippet actions()}
       <Link
         href={adminAdminApiKeys.index.path()}

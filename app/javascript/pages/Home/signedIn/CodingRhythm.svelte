@@ -129,9 +129,9 @@
   }
 </script>
 
-<section class="gt-panel p-4 sm:p-6">
+<section class="gt-panel p-4">
   <div class="mb-4">
-    <h3 class="text-base font-bold text-surface-content">Coding Rhythm</h3>
+    <h3 class="text-sm font-semibold text-surface-content">Coding rhythm</h3>
     <p class="text-sm text-surface-content/55">
       When you code, calculated in {data.timezone_label}
     </p>
@@ -140,7 +140,7 @@
   <div class="overflow-x-auto pb-2">
     <svg
       viewBox="0 0 600 184"
-      class="min-w-[600px] w-full"
+      class="mx-auto w-full max-w-3xl min-w-[600px]"
       role="figure"
       aria-label={`Coding duration by weekday and hour in ${data.timezone_label}`}
     >

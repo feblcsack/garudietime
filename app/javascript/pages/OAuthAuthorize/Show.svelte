@@ -32,9 +32,7 @@
   description="Copy this code and paste it into your application to complete authorization."
 >
   <div class="gt-panel p-5">
-    <p class="mb-2 text-xs font-medium uppercase tracking-wider text-muted">
-      Authorization code
-    </p>
+    <p class="mb-2 text-xs font-medium text-muted">Authorization code</p>
     <div class="flex items-center gap-2">
       <code
         class="min-w-0 flex-1 break-all rounded-lg border border-surface-200 bg-darker px-3 py-2.5 font-mono text-xs text-surface-content"

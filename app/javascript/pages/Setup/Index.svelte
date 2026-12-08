@@ -9,6 +9,7 @@
   import TerminalCommand from "./TerminalCommand.svelte";
   import Finish from "./Finish.svelte";
   import { popIn } from "./transitions";
+  import type { VscodeExtension } from "../../types";
 
   type Step =
     | "welcome"
@@ -32,6 +33,7 @@
   ]);
 
   interface Props {
+    vscode_extension: VscodeExtension;
     current_user_api_key: string;
     api_url: string;
     setup_os: string;
@@ -41,6 +43,7 @@
   }
 
   let {
+    vscode_extension,
     current_user_api_key,
     api_url,
     setup_os,
@@ -71,11 +74,6 @@
   <title>Set up your editor | GarudieTime</title>
 </svelte:head>
 
-<div
-  class="setup-grid pointer-events-none fixed inset-0 -z-10"
-  aria-hidden="true"
-></div>
-
 {#if step !== initialStep}
   <button
     type="button"
@@ -93,7 +91,7 @@
       {#if step === "welcome"}
         <TwoChoiceLayout
           pose="laptop"
-          title="Welcome to GarudieTime!"
+          title="Welcome to GarudieTime"
           subtitle="GarudieTime tracks the time you spend working on your Garuda Hacks projects."
           question="To get started, do you have a code editor (like VSCode) installed?"
         >
@@ -111,7 +109,7 @@
       {:else if step === "install-programs"}
         <TwoChoiceLayout
           pose="celebrate"
-          title="Not a problem!"
+          title="No problem"
           subtitle="We'll help you get set up with a code editor, so you can get started on your project."
           question="Are you able to install programs on your computer?"
         >
@@ -140,12 +138,18 @@
           onDone={() => goToStep("vscode-steps")}
         />
       {:else if step === "vscode-steps"}
-        <VsCodeSteps onDone={() => goToStep("terminal-command")} />
+        <VsCodeSteps
+          extension={vscode_extension}
+          apiKey={current_user_api_key}
+          apiUrl={api_url}
+          onDone={() => goToStep("terminal-command")}
+          onConnected={() => goToStep("finish")}
+        />
       {:else if step === "vscode-download"}
         <LinkScreen
           pose="debugging"
           title="VSCode setup"
-          subtitle="Let's install Microsoft VSCode on your computer. It's our suggested code editor for building at Garuda Hacks!"
+          subtitle="Let's install Microsoft VSCode on your computer. It's our suggested code editor for building at Garuda Hacks."
           lead="To download VSCode, go to this URL and select your system type:"
           url="https://code.visualstudio.com/download"
           urlLabel="code.visualstudio.com/download"
@@ -154,8 +158,8 @@
       {:else if step === "terminal-choice"}
         <TwoChoiceLayout
           pose="laptop"
-          title="Awesome!"
-          subtitle="Let's get you set up with GarudieTime directly."
+          title="Connect your editor"
+          subtitle="Pick how you want to set up GarudieTime."
           question="Are you comfortable with pasting a setup script in your terminal, or would you like to manually install each extension?"
         >
           <TwoChoiceCard
@@ -171,6 +175,7 @@
         </TwoChoiceLayout>
       {:else if step === "terminal-command"}
         <TerminalCommand
+          extension={vscode_extension}
           apiKey={current_user_api_key}
           apiUrl={api_url}
           setupOs={setup_os}
@@ -186,18 +191,3 @@
     </div>
   {/key}
 </div>
-
-<style>
-  .setup-grid {
-    --grid-line: color-mix(
-      in srgb,
-      var(--color-surface-content) 7%,
-      transparent
-    );
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse at center, black 50%, transparent 95%);
-  }
-</style>

@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   # allow_browser versions: :modern
 
-  helper_method :current_user, :user_signed_in?, :active_users_graph_data
+  helper_method :current_user, :user_signed_in?
 
   private
 
@@ -124,10 +124,6 @@ class ApplicationController < ActionController::Base
 
   def set_cache_headers
     response.headers["Cache-Control"] = "no-store"
-  end
-
-  def active_users_graph_data
-    Cache::ActiveUsersGraphDataJob.perform_now
   end
 
   # Where editor plugins send heartbeats on this server. Built from the

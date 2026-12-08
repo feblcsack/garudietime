@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { secondsToDisplay, percentOf, logScale } from "./utils";
-  import { reveal } from "../../../components/motion/reveal";
 
   let {
     title,
@@ -27,23 +26,23 @@
   });
 </script>
 
-<div use:reveal class="gt-panel flex h-full flex-col p-6">
-  <h3 class="mb-4 text-base font-bold text-surface-content">{title}</h3>
+<div class="gt-panel flex h-full min-w-0 flex-col p-4">
+  <h3 class="mb-3 text-sm font-semibold text-surface-content">{title}</h3>
   {#if entries.length > 0}
     <div
-      class="custom-scrollbar max-h-80 flex-1 space-y-3 overflow-y-auto pr-2"
+      class="custom-scrollbar max-h-[264px] flex-1 space-y-3 overflow-y-auto pr-2"
     >
       {#each entries as [label, seconds], i (label)}
         <div class="group">
           <div class="mb-1 flex items-baseline justify-between gap-3 text-xs">
-            <span class="truncate font-semibold" title={label}>{label}</span>
+            <span class="truncate font-medium" title={label}>{label}</span>
             <span class="shrink-0 tabular-nums text-muted">
               {secondsToDisplay(seconds)}
             </span>
           </div>
-          <div class="h-2 overflow-hidden rounded-full bg-surface-100">
+          <div class="h-1.5 overflow-hidden rounded-full bg-surface-100">
             <div
-              class="motion-bar h-full rounded-r-full bg-primary opacity-85 group-hover:opacity-100"
+              class="motion-bar h-full rounded-full bg-primary"
               style:width={grown ? `${Math.max(barWidth(seconds), 2)}%` : "0%"}
               style:--motion-delay={`${i * 30}ms`}
             ></div>
@@ -52,6 +51,6 @@
       {/each}
     </div>
   {:else}
-    <p class="text-sm italic text-muted">{empty_message}</p>
+    <p class="text-sm text-muted">{empty_message}</p>
   {/if}
 </div>

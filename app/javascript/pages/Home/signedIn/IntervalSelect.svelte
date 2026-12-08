@@ -7,18 +7,13 @@
   const INTERVAL_LABELS: Record<string, string> = {
     today: "Today",
     yesterday: "Yesterday",
-    this_week: "This Week",
-    last_7_days: "Last 7 Days",
-    this_month: "This Month",
-    last_30_days: "Last 30 Days",
-    this_year: "This Year",
-    last_12_months: "Last 12 Months",
-    stardance: "Stardance",
-    flavortown: "Flavortown",
-    summer_of_making: "Summer of Making",
-    high_seas: "High Seas",
-    low_skies: "Low Skies",
-    scrapyard: "Scrapyard Global",
+    this_week: "This week",
+    last_7_days: "Last 7 days",
+    this_month: "This month",
+    last_30_days: "Last 30 days",
+    this_year: "This year",
+    last_12_months: "Last 12 months",
+    hackathon: "Hackathon",
   };
 
   let {
@@ -53,7 +48,7 @@
     if (from && to) return `${from} to ${to}`;
     if (from) return `From ${from}`;
     if (to) return `Until ${to}`;
-    return "All Time";
+    return "All time";
   });
 
   const isDefault = $derived(!selected && !from && !to);
@@ -95,7 +90,7 @@
 </script>
 
 <FilterShell
-  label="Date Range"
+  label="Date range"
   displayText={displayLabel}
   canClear={!isDefault}
   {showLabel}

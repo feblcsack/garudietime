@@ -20,7 +20,6 @@
 <svelte:head><title>OAuth apps · Admin | GarudieTime</title></svelte:head>
 <div class="max-w-6xl mx-auto p-6 space-y-6">
   <PageHeader
-    eyebrow="Admin"
     title="All OAuth applications"
     description="Manage OAuth applications across all users."
   />

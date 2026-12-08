@@ -34,7 +34,7 @@
 <svelte:head><title>Account deletions · Admin | GarudieTime</title></svelte:head
 >
 <div class="max-w-6xl mx-auto p-6 space-y-6">
-  <PageHeader eyebrow="Admin" title="Account deletion requests" />
+  <PageHeader title="Account deletion requests" />
   <section class="gt-panel p-6">
     <h2 class="text-2xl font-semibold text-yellow mb-4">
       approval queue ({pending.length})

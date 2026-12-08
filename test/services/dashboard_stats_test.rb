@@ -129,10 +129,12 @@ class DashboardStatsTest < ActiveSupport::TestCase
         assert_equal 1.hour, this_month[:average_seconds]
         assert_equal "This Month", this_month[:period_label]
 
-        high_seas = build_stats(user).coding_time_average(94.hours, "high_seas")
-        assert_equal 94, high_seas[:day_count]
-        assert_equal 1.hour, high_seas[:average_seconds]
-        assert_equal "High Seas", high_seas[:period_label]
+        with_env("EVENT_STARTS_AT" => "2026-04-11T09:00:00+07:00", "EVENT_ENDS_AT" => "2026-04-12T21:00:00+07:00") do
+          hackathon = build_stats(user).coding_time_average(2.hours, "hackathon")
+          assert_equal 2, hackathon[:day_count]
+          assert_equal 1.hour, hackathon[:average_seconds]
+          assert_equal "Hackathon", hackathon[:period_label]
+        end
       end
     end
   end

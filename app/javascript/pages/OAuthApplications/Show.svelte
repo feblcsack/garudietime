@@ -80,7 +80,7 @@
 </svelte:head>
 
 <div class="mx-auto max-w-6xl space-y-6">
-  <PageHeader eyebrow="Developers" title={heading} description={subheading} />
+  <PageHeader title={heading} description={subheading} />
 
   <div class="grid gap-4 lg:grid-cols-[1fr_270px]">
     <section class="space-y-4">
@@ -162,7 +162,7 @@
     </section>
 
     <aside class="gt-panel h-fit p-4">
-      <h2 class="text-sm font-semibold uppercase tracking-wide text-muted">
+      <h2 class="text-sm font-semibold text-muted">
         {labels.actions}
       </h2>
 

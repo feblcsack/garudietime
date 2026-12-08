@@ -24,10 +24,7 @@
 </script>
 
 <div data-settings-shell>
-  <PageHeader
-    eyebrow="Settings"
-    title={`Settings for ${layout.nav.current_user?.display_name}`}
-  />
+  <PageHeader title={`Settings for ${layout.nav.current_user?.display_name}`} />
 
   {#if errors.full_messages.length > 0}
     <div

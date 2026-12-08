@@ -12,17 +12,17 @@
   const humanPercent = $derived(totalSeconds > 0 ? 100 - aiPercent : 0);
 </script>
 
-<section class="gt-panel flex min-h-64 flex-col p-4 sm:p-6">
+<section class="gt-panel flex h-full flex-col p-4">
   <div>
-    <h3 class="text-base font-bold text-surface-content">AI vs Human Coding</h3>
+    <h3 class="text-sm font-semibold text-surface-content">AI vs human</h3>
     <p class="text-sm text-surface-content/55">
       Based on coding category duration
     </p>
   </div>
 
-  <div class="my-auto py-6">
+  <div class="my-auto py-3">
     <div
-      class="flex h-5 w-full overflow-hidden rounded-full bg-surface-200/35"
+      class="flex h-2 w-full overflow-hidden rounded-full bg-surface-200/35"
       role="figure"
       aria-label={`${aiPercent}% AI coding and ${humanPercent}% human coding`}
     >

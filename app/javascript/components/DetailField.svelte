@@ -22,7 +22,7 @@
   } = $props();
 
   const labelClasses: Record<Variant, string> = {
-    eyebrow: "mb-1 text-xs uppercase tracking-wide text-muted",
+    eyebrow: "mb-1 text-xs text-muted",
     secondary: "mb-2 block text-sm font-medium text-secondary",
     muted: "mb-1 block text-sm font-medium text-muted",
     mutedMedium: "mb-2 block text-md font-medium text-muted",

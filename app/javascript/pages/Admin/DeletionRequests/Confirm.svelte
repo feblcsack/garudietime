@@ -24,7 +24,7 @@
 
 <svelte:head><title>Confirm deletion · Admin | GarudieTime</title></svelte:head>
 <div class="max-w-lg mx-auto p-6 space-y-6">
-  <PageHeader eyebrow="Admin" title="Confirm deletion" />
+  <PageHeader title="Confirm deletion" />
   <div class="gt-panel p-6 space-y-3">
     <div class="flex items-center gap-4">
       <img src={user.avatar_url} alt="Avatar" class="w-14 h-14 rounded-full" />

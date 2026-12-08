@@ -10,7 +10,6 @@
 >
 <div class="max-w-lg mx-auto p-6 space-y-6">
   <PageHeader
-    eyebrow="Admin"
     title="Delete an account"
     description="Look up a user to create a deletion request."
   />

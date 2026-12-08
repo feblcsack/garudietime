@@ -22,21 +22,21 @@
   ];
 </script>
 
-<Section id="faq" eyebrow="FAQ" title="Questions hackers ask">
-  <div class="mx-auto max-w-3xl space-y-3">
+<Section id="faq" title="Questions">
+  <div class="border-b border-[var(--gt-line)]">
     {#each faqs as { q, a }}
-      <details class="gt-panel group">
+      <details class="group border-t border-[var(--gt-line)]">
         <summary
-          class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-bold text-surface-content [&::-webkit-details-marker]:hidden"
+          class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium text-surface-content [&::-webkit-details-marker]:hidden"
         >
           {q}
           <Icon
             src={Plus}
-            size="20"
+            size="18"
             class="shrink-0 text-primary transition-transform group-open:rotate-45"
           />
         </summary>
-        <p class="px-6 pb-5 leading-relaxed text-secondary">{a}</p>
+        <p class="max-w-2xl pb-4 text-sm leading-6 text-secondary">{a}</p>
       </details>
     {/each}
   </div>

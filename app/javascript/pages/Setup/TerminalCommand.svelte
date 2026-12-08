@@ -4,15 +4,17 @@
   import ScreenHeader from "./components/ScreenHeader.svelte";
   import SetupCodeBlock from "./components/SetupCodeBlock.svelte";
   import LoginWarning from "./components/LoginWarning.svelte";
+  import type { VscodeExtension } from "../../types";
 
   interface Props {
+    extension: VscodeExtension;
     apiKey: string;
     apiUrl: string;
     setupOs: string;
     onDone: () => void;
   }
 
-  let { apiKey, apiUrl, setupOs, onDone }: Props = $props();
+  let { extension, apiKey, apiUrl, setupOs, onDone }: Props = $props();
 
   type OsKey = "windows" | "mac" | "linux" | "wsl";
 
@@ -32,10 +34,10 @@
   let os: OsKey = $state(untrack(() => normalizeOs(setupOs)));
 
   const macCmd = $derived(
-    `curl -fsSL https://raw.githubusercontent.com/feblcsack/garudietime-setup/main/install.sh | bash -s -- ${apiKey} ${apiUrl}`,
+    `curl -fsSL https://raw.githubusercontent.com/feblcsack/garudietime-setup/main/install.sh | bash -s -- ${apiKey} ${apiUrl}${extension.own ? ` --vscode-extension=${extension.id}` : ""}`,
   );
   const winCmd = $derived(
-    `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/feblcsack/garudietime-setup/main/install.ps1))) -ApiKey ${apiKey} -ApiUrl ${apiUrl}`,
+    `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/feblcsack/garudietime-setup/main/install.ps1))) -ApiKey ${apiKey} -ApiUrl ${apiUrl}${extension.own ? ` -VsCodeExtension ${extension.id}` : ""}`,
   );
 
   const isWindows = $derived(os === "windows");
@@ -72,11 +74,11 @@
     `${toggleBase} ${os === value ? "bg-primary text-on-primary" : "text-secondary hover:text-surface-content"}`;
 </script>
 
-<div class="space-y-8 sm:space-y-10">
+<div class="space-y-6">
   <ScreenHeader
     pose="rocket"
-    title="Let's do it!"
-    html="<b>Pick your operating system</b>, then follow the steps to run the setup command. It installs GarudieTime and your editor plugins for you."
+    title="Run the setup command"
+    subtitle="It connects your editor to GarudieTime and installs the plugin for you"
   />
 
   <div class="mx-auto max-w-2xl space-y-4">
@@ -103,7 +105,7 @@
 
     <SetupCodeBlock
       code={command}
-      title={isWindows ? "PowerShell" : "garudie@hackathon: ~"}
+      title={isWindows ? "PowerShell" : "Terminal"}
     />
 
     <p class="text-sm text-secondary">
@@ -112,9 +114,11 @@
     </p>
   </div>
 
-  <LoginWarning />
+  {#if !extension.own}
+    <LoginWarning />
+  {/if}
 
   <div class="text-center">
-    <Button size="lg" onclick={onDone}>I'm done!</Button>
+    <Button onclick={onDone}>I'm done</Button>
   </div>
 </div>

@@ -5,9 +5,7 @@ namespace :cache do
 
     cache_jobs = [
       Cache::CurrentlyHackingJob,
-      Cache::ActiveUsersGraphDataJob,
       Cache::HomeStatsJob,
-      Cache::HeartbeatCountsJob,
       Cache::ActiveProjectsJob,
       Cache::MinutesLoggedJob
     ]

@@ -19,7 +19,7 @@
 
 <span>
   {#if show_logged_time_sentence}
-    Today, you've logged
+    Today you logged
     {todays_duration_display}
     {#if langs.length || editors.length}
       across
@@ -36,6 +36,6 @@
       {#if editors.length > 0}{toSentence(editors)}{/if}
     {/if}
   {:else}
-    No time logged today... but you can change that!
+    No time logged today
   {/if}
 </span>

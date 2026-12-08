@@ -10,7 +10,6 @@
   import IntervalSelect from "./IntervalSelect.svelte";
   import MultiSelect from "./MultiSelect.svelte";
   import GoalsProgressCard from "./GoalsProgressCard.svelte";
-  import { reveal } from "../../../components/motion/reveal";
   import type { ProgrammingGoalProgress } from "../../../types/index";
 
   let {
@@ -75,19 +74,17 @@
   ] as const;
 
   const STAT_KEYS = [
-    ["Top Project", "top_project", "singular_project", "None"],
-    ["Top Language", "top_language", "singular_language", "Unknown"],
-    ["Top OS", "top_operating_system", "singular_operating_system", "Unknown"],
-    ["Top Editor", "top_editor", "singular_editor", "Unknown"],
-    ["Top Category", "top_category", "singular_category", "Unknown"],
+    ["Top project", "top_project", "None"],
+    ["Top language", "top_language", "Unknown"],
+    ["Top editor", "top_editor", "Unknown"],
+    ["Top OS", "top_operating_system", "Unknown"],
+    ["Top category", "top_category", "Unknown"],
   ] as const;
 </script>
 
-<div class="flex w-full min-w-0 flex-col gap-6">
+<div class="flex w-full min-w-0 flex-col gap-3">
   {#if showFilters}
-    <div
-      class="grid min-w-0 grid-cols-2 gap-3 border-y border-[var(--gt-line)] py-4 sm:grid-cols-3 xl:grid-cols-6"
-    >
+    <div class="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
       <IntervalSelect
         selected={data.selected_interval || ""}
         from={data.selected_from || ""}
@@ -105,81 +102,70 @@
     </div>
   {/if}
 
+  <div class="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <StatCard
+      label="Total time"
+      value={secondsToDisplay(data.total_time)}
+      highlight
+    />
+    {#each STAT_KEYS as [label, valueKey, fallback] (valueKey)}
+      <StatCard
+        {label}
+        value={(valueKey === "top_category" && data[valueKey] === "ai coding"
+          ? "AI coding"
+          : valueKey === "top_category"
+            ? capitalize(data[valueKey])
+            : data[valueKey]) || fallback}
+      />
+    {/each}
+  </div>
+
   {#if showGoals}
     <GoalsProgressCard goals={programmingGoalsProgress} />
   {/if}
 
-  <div class="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-5">
-    <StatCard
-      label="Total Time"
-      value={secondsToDisplay(data.total_time)}
-      highlight
-    />
-    {#each STAT_KEYS as [label, valueKey, singularKey, fallback], i}
-      <div class={i === STAT_KEYS.length - 1 ? "md:col-span-2" : ""}>
-        <StatCard
-          index={i + 1}
-          {label}
-          value={(valueKey === "top_category" && data[valueKey] === "ai coding"
-            ? "AI Coding"
-            : valueKey === "top_category"
-              ? capitalize(data[valueKey])
-              : data[valueKey]) || fallback}
-          subtitle={data[singularKey] ? "obviously" : ""}
-        />
-      </div>
-    {/each}
-  </div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
-    {#if projectEntries.length > 1}
-      <div class="lg:col-span-1">
-        <HorizontalBarList
-          title="Project Durations"
-          entries={projectEntries}
-          empty_message="No data yet."
-          useLogScale
-        />
-      </div>
-    {/if}
-
-    {#if Object.keys(langStats).length > 0}
-      <div use:reveal={80} class="motion-lift">
-        <PieChart
-          title="Languages"
-          stats={langStats}
-          colorMap={data.language_colors || {}}
-        />
-      </div>
-    {/if}
-
-    {#if Object.keys(editorStats).length > 0}
-      <div use:reveal={80} class="motion-lift">
-        <PieChart title="Editors" stats={editorStats} />
-      </div>
-    {/if}
-
-    {#if Object.keys(osStats).length > 0}
-      <div use:reveal={80} class="motion-lift">
-        <PieChart title="Operating Systems" stats={osStats} />
-      </div>
-    {/if}
-
-    <div use:reveal class="lg:col-span-2">
+  <div class="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-3">
+    <div class="min-w-0 lg:col-span-2">
       <ProjectTimelineChart {weeklyStats} />
     </div>
+    <HorizontalBarList
+      title="Projects"
+      entries={projectEntries}
+      empty_message="No projects yet"
+      useLogScale
+    />
+
+    {#if Object.keys(langStats).length > 0}
+      <PieChart
+        title="Languages"
+        stats={langStats}
+        colorMap={data.language_colors || {}}
+      />
+    {/if}
+    {#if Object.keys(editorStats).length > 0}
+      <PieChart title="Editors" stats={editorStats} />
+    {/if}
+    {#if Object.keys(osStats).length > 0}
+      <PieChart title="Operating systems" stats={osStats} />
+    {/if}
 
     {#if data.coding_rhythm}
-      <div use:reveal class="lg:col-span-2">
+      <div class="min-w-0 lg:col-span-3">
         <CodingRhythm data={data.coding_rhythm} />
       </div>
     {/if}
 
     {#if activityGraph}
-      <CodingTimeCard
-        {activityGraph}
-        periodAverage={data.coding_time_average}
-      />
+      <div
+        class="min-w-0 {data.coding_category_stats
+          ? 'lg:col-span-2'
+          : 'lg:col-span-3'}"
+      >
+        <CodingTimeCard
+          {activityGraph}
+          periodAverage={data.coding_time_average}
+        />
+      </div>
     {/if}
     {#if data.coding_category_stats}
       <AiCodingMeter stats={data.coding_category_stats} />

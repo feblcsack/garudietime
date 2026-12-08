@@ -86,7 +86,6 @@
 
 <div class="mx-auto max-w-5xl space-y-6">
   <PageHeader
-    eyebrow="Admin"
     title="Leaderboard shadowbans"
     description="Hide users from the leaderboards."
   />

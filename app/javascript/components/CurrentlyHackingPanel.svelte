@@ -15,11 +15,6 @@
 
   const countLabel = () =>
     `${currentlyHacking.count} ${plur("person", currentlyHacking.count)} currently hacking`;
-
-  const visualizeGitUrl = (url?: string | null) =>
-    url
-      ? `https://maxwofford.com/dandelion/?url=${encodeURIComponent(url)}`
-      : "";
 </script>
 
 {#snippet currentlyHackingUser(user: CurrentlyHackingUser)}
@@ -53,13 +48,6 @@
         {:else}
           {user.active_project.name}
         {/if}
-        {#if visualizeGitUrl(user.active_project.repo_url)}
-          <a
-            href={visualizeGitUrl(user.active_project.repo_url)}
-            target="_blank"
-            class="ml-1">🌌</a
-          >
-        {/if}
       </div>
     {/if}
   </div>
@@ -87,8 +75,8 @@
   {#if expanded}
     {#if currentlyHacking.users.length === 0}
       <div class="p-4 bg-dark">
-        <div class="text-center text-muted text-sm italic">
-          No one is currently hacking :(
+        <div class="text-center text-muted text-sm">
+          Nobody is coding right now
         </div>
       </div>
     {:else}

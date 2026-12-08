@@ -95,7 +95,6 @@
 <svelte:head><title>Admin management · Admin | GarudieTime</title></svelte:head>
 <div class="max-w-6xl mx-auto p-6 space-y-6">
   <PageHeader
-    eyebrow="Admin"
     title="Admin management"
     description="Who can access the admin panel."
   />

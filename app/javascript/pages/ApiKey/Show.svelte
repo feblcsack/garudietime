@@ -17,7 +17,6 @@
 
 <div class="mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-12">
   <PageHeader
-    eyebrow="API"
     title="Your API Key"
     description="Click the box below to copy it to your clipboard."
   />
@@ -35,7 +34,7 @@
     />
 
     <div
-      class="pointer-events-none absolute top-4 right-4 rounded-full bg-surface-200/60 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors group-hover:bg-primary/20 group-hover:text-primary"
+      class="pointer-events-none absolute top-4 right-4 rounded-full bg-surface-200/60 px-3 py-1 text-xs font-semibold text-muted transition-colors group-hover:bg-primary/20 group-hover:text-primary"
     >
       {copied ? "Copied!" : "Click to copy"}
     </div>
