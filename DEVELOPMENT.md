@@ -4,81 +4,16 @@ Hello and welcome to the GarudieTime codebase! This is a brief guide to help you
 
 ## Quickstart
 
-You'll need Docker installed on your machine. Follow the instructions [here](https://docs.docker.com/get-docker/) to install Docker. If you're on a Mac, you can use [OrbStack](https://orbstack.dev/) to run Docker natively.
+Follow [Run it on your computer](README.md#run-it-on-your-computer) in the README, then [Connect GitHub](README.md#connect-github) if you need OAuth.
 
-Clone down the repository:
-
-```sh
-# Set it up...
-$ git clone https://github.com/feblcsack/garudietime && cd garudietime
-
-# Set your config
-$ cp .env.example .env
-```
-
-Edit your `.env` file to include the following:
-
-```env
-# Database configurations - these work with the Docker setup
-DATABASE_URL=postgres://postgres:garudietime_dev@db:5432/app_development
-
-# Generate these with `rails secret` or use these for development
-SECRET_KEY_BASE=alallalalallalalallalalalladlalllalal
-ENCRYPTION_PRIMARY_KEY=32characterrandomstring12345678901
-ENCRYPTION_DETERMINISTIC_KEY=32characterrandomstring12345678902
-ENCRYPTION_KEY_DERIVATION_SALT=16charssalt1234
-```
-
-Sign-in with GitHub and Google is optional in development, because you can use `/__dev/log-me-in/test@example.com` or an email link. To enable the buttons, create OAuth apps with these callback URLs:
-
-| Provider | Where to create it | Callback URL |
-| --- | --- | --- |
-| GitHub | <https://github.com/settings/developers> | `http://localhost:3000/auth/github/callback` |
-| Google | <https://console.cloud.google.com/apis/credentials> | `http://localhost:3000/auth/google/callback` |
-
-Then fill in these fields in your `.env` file:
-
-```env
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-```
-
-Start the containers:
-
-```sh
-$ docker compose up -d
-$ docker compose exec web /bin/bash
-```
-
-We'll now setup the database. In your container shell, run the following:
+Useful commands:
 
 ```bash
-app# bin/rails db:create db:schema:load db:seed
+docker compose exec web /bin/bash # shell in the container
+docker compose exec web bin/rails c # console
+docker compose exec web bin/rails db:migrate
+docker compose exec web bin/rails rswag:specs:swaggerize # API documentation
 ```
-
-Run the Vite build with SSR (server-side-rendering):
-
-```bash
-app# bin/vite build --ssr
-```
-
-Now, let's start up the app! Run this _outside your container's shell:_
-
-```bash
-app# bin/dev
-```
-
-Want to do other things?
-
-```bash
-app# bin/rails c # start an interactive irb!
-app# bin/rails db:migrate # migrate the database
-app# bin/rails rswag:specs:swaggerize # generate API documentation
-```
-
-You can now access the app at <http://localhost:3000/>, using the `test@example.com` email.
 
 ## Tests
 

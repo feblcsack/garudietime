@@ -4,40 +4,28 @@ sidebar: { icon: "/images/editor-icons/vs-code-32.webp" }
 ---
 ![VS Code](../../public/images/editor-icons/vs-code-128.png)
 
-## Automatic setup
-
-1. Configure your editor by using our <a href="/setup" data-astro-reload>simple installer</a>
-2. Restart VS Code and start coding!
-
----
-
-Let's set up VS Code to count how much time you spend coding! GarudieTime uses the extension called "Hackatime Time Tracker", which sends to whichever server your `~/.wakatime.cfg` names.
-
-## Step 1: Make a GarudieTime account
+## Step 1: Sign in
 
 <a href="/signin" data-astro-reload>Sign in to GarudieTime</a> with GitHub, Google or your email. Your account is created the first time.
 
-## Step 2: Get your settings ready
-
-Click this link to the <a href="/setup" data-astro-reload>setup page</a>. It will set up your device so it works with GarudieTime.
-
-## Step 3: Add the plugin to VS Code
+## Step 2: Install the GarudieTime extension
 
 1. Open VS Code
 2. Click the squares icon on the left (Extensions)
-3. Type "Hackatime Time Tracker" in the search box
-4. Click the **Install** button next to Hackatime Time Tracker
-5. VS Code might ask you to reload your extensions to get it working - click **Reload Extensions** if it does
+3. Search for "GarudieTime" and install the one published by **garudahacks**
+4. If you have a Hackatime or WakaTime extension, disable it so your time is not counted twice
 
-<Panel title="Note">
-  Do not install the "Hackatime" extension as it is unofficial and will not work.
+## Step 3: Connect it
+
+Open the <a href="/setup" data-astro-reload>setup page</a>, choose **VS Code extension** and click **Connect VS Code**.
+
+No button? Open the Command Palette (`Cmd + Shift + P` or `Ctrl + Shift + P`) and run **GarudieTime: Connect**. It asks for your server address, which is this site's address followed by `/api/hackatime/v1`, and your <a href="/api-key" data-astro-reload>API key</a>.
+
+If you already ran the setup command, you are connected and can skip this step.
+
+<Panel title="Cursor, VSCodium and other editors">
+  The extension is not in their marketplace yet. Run the command on the <a href="/setup" data-astro-reload>setup page</a> instead. It installs a compatible extension and connects it for you.
 </Panel>
-
-<Panel title="Important">
-  Do not use the extension's "Hackatime Login" button or command. It signs in to a different server. The setup command already connects the extension to GarudieTime.
-</Panel>
-
-That's it! The plugin will use your settings from Step 2.
 
 ## If something goes wrong
 

@@ -68,7 +68,8 @@ class SetupTest < ApplicationSystemTestCase
 
   test "a configured GarudieTime extension replaces the Hackatime one" do
     with_env("VSCODE_EXTENSION_ID" => "garudahacks.garudietime") do
-      visit setup_path(step: "vscode-steps")
+      visit setup_path(step: "terminal-choice")
+      click_on "VS Code extension"
 
       assert_link "2. Connect VS Code", href: /\Avscode:\/\/garudahacks\.garudietime\/connect\?url=.+&key=/
       assert_no_text "Hackatime Login"

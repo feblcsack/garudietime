@@ -160,18 +160,28 @@
           pose="laptop"
           title="Connect your editor"
           subtitle="Pick how you want to set up GarudieTime."
-          question="Are you comfortable with pasting a setup script in your terminal, or would you like to manually install each extension?"
+          question={vscode_extension.own
+            ? "Run one command for every editor, or add the extension to VS Code?"
+            : "Are you comfortable with pasting a setup script in your terminal, or would you like to manually install each extension?"}
         >
           <TwoChoiceCard
             label="Terminal (automatic)"
             sublabel="Supports VSCode and its forks, Zed, JetBrains IDEs, Xcode, and more"
             onclick={() => goToStep("terminal-command")}
           />
-          <TwoChoiceCard
-            label="No terminal (manual setup)"
-            sublabel="Follow the editor guides in our docs"
-            onclick={() => window.location.assign("/docs")}
-          />
+          {#if vscode_extension.own}
+            <TwoChoiceCard
+              label="VS Code extension"
+              sublabel="Install it from the marketplace and connect with one click"
+              onclick={() => goToStep("vscode-steps")}
+            />
+          {:else}
+            <TwoChoiceCard
+              label="No terminal (manual setup)"
+              sublabel="Follow the editor guides in our docs"
+              onclick={() => window.location.assign("/docs")}
+            />
+          {/if}
         </TwoChoiceLayout>
       {:else if step === "terminal-command"}
         <TerminalCommand
