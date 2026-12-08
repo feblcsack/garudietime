@@ -31,7 +31,7 @@
     "plur": "^6.0.0",
     "runed": "^0.38.0",
     "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "svelte-check": "^4.7.9",
     "svelte-hero-icons": "^5.2.0",
     "tailwindcss": "^4.3.5",
     "virtua": "^0.54.2",
