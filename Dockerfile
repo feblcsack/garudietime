@@ -62,8 +62,7 @@ FROM frontend-base AS javascript-dependencies
 
 COPY package.json bun.lock bunfig.toml ./
 COPY patches patches
-RUN --mount=type=tmpfs,target=/root/.bun/install/cache \
-    bun i --frozen-lockfile --linker=isolated && \
+RUN bun i --frozen-lockfile --linker=isolated && \
     mkdir -p node_modules/.vite-client node_modules/.vite-ssr node_modules/.vite-temp
 
 RUN cp node_modules/@fontsource-variable/spline-sans/files/spline-sans-latin-wght-normal.woff2 /tmp/spline-sans-latin-wght-normal.woff2 && \
@@ -99,16 +98,15 @@ RUN ln -s libvips-cpp.so /usr/local/lib/libvips.so.42 && \
 FROM build-base AS ruby-dependencies
 
 COPY Gemfile Gemfile.lock ./
-RUN --mount=type=tmpfs,target=/root/.bundle/cache \
-    --mount=type=tmpfs,target=/usr/local/bundle/ruby/4.0.0/cache \
-    BUNDLER_VERSION="$(awk 'END { print $1 }' Gemfile.lock)" && \
+RUN BUNDLER_VERSION="$(awk 'END { print $1 }' Gemfile.lock)" && \
     (gem list --installed bundler --version "$BUNDLER_VERSION" || \
       gem install bundler --version "$BUNDLER_VERSION" --no-document) && \
     bundle "_${BUNDLER_VERSION}_" install && \
-    rm -rf "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
+    rm -rf "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
 
-# Copy application source without persisting build-only dependencies in its
-# layers. Rails and Blume consume those dependencies through read-only mounts.
+# Copy application source. Build-only dependencies stay out of the final image,
+# which takes only gems and built files. Railway rejects RUN --mount and
+# --network, so stages copy what they need.
 FROM ruby-base AS application-source
 
 # image_processing 2.0 loads Ruby Vips during Rails boot, so the stages that
@@ -125,21 +123,21 @@ COPY --exclude=blume.config.ts --exclude=docs . .
 # invalidate nor delay documentation generation.
 FROM ruby-base AS docs-assets
 
+COPY --from=javascript-dependencies /rails/node_modules node_modules
 COPY package.json blume.config.ts theme.css ./
 COPY config/themes.yml config/themes.yml
 COPY public public
 COPY docs docs
 # Public hostname, used for the documentation's canonical URLs and sitemap.
 ARG APP_HOST
-RUN --mount=type=bind,from=javascript-dependencies,source=/rails/node_modules,target=/rails/node_modules,rw \
-    bun run build:docs
+RUN bun run build:docs
 
 # Generate route helpers before the two asset branches start.
 FROM application-source AS route-helpers
 
-RUN --network=none \
-    --mount=type=bind,from=ruby-dependencies,source=/usr/local/bundle,target=/usr/local/bundle \
-    export SECRET_KEY_BASE_DUMMY=1 && \
+COPY --from=ruby-dependencies /usr/local/bundle /usr/local/bundle
+
+RUN export SECRET_KEY_BASE_DUMMY=1 && \
     AWS_EC2_METADATA_DISABLED=true \
       S3_BUCKET=dummy S3_ACCESS_KEY_ID=dummy S3_SECRET_ACCESS_KEY=dummy S3_ENDPOINT=http://127.0.0.1 \
       ./bin/rake js_from_routes:generate
@@ -148,10 +146,7 @@ RUN --network=none \
 # so production does not compile the same Ruby files again at boot.
 FROM route-helpers AS rails-assets
 
-RUN --network=none \
-    --mount=type=bind,from=ruby-dependencies,source=/usr/local/bundle,target=/usr/local/bundle \
-    --mount=type=tmpfs,target=/root/.cache/bootsnap \
-    export SECRET_KEY_BASE_DUMMY=1 BOOTSNAP_CACHE_DIR=/root/.cache/bootsnap \
+RUN export SECRET_KEY_BASE_DUMMY=1 BOOTSNAP_CACHE_DIR=/root/.cache/bootsnap \
       VITE_RUBY_SKIP_ASSETS_PRECOMPILE_EXTENSION=true && \
     AWS_EC2_METADATA_DISABLED=true \
       S3_BUCKET=dummy S3_ACCESS_KEY_ID=dummy S3_SECRET_ACCESS_KEY=dummy S3_ENDPOINT=http://127.0.0.1 \
@@ -163,6 +158,7 @@ RUN --network=none \
 # Rails controllers, helpers, and views in addition to the JavaScript source.
 FROM ruby-base AS frontend-assets
 
+COPY --from=javascript-dependencies /rails/node_modules node_modules
 COPY app/javascript app/javascript
 COPY app/assets/tailwind app/assets/tailwind
 COPY app/controllers app/controllers
@@ -175,12 +171,7 @@ COPY tsconfig.json tsconfig.node.json ./
 COPY vite.config.ts ./
 COPY --from=route-helpers /rails/app/javascript/api app/javascript/api
 
-RUN --mount=type=bind,from=javascript-dependencies,source=/rails/node_modules,target=/rails/node_modules \
-    --mount=type=tmpfs,target=/rails/node_modules/.vite-client \
-    --mount=type=tmpfs,target=/rails/node_modules/.vite-ssr \
-    --mount=type=tmpfs,target=/rails/node_modules/.vite-temp \
-    --mount=type=tmpfs,target=/root/.bun/install/cache \
-    (VITE_CACHE_DIR=node_modules/.vite-client bun x --bun vite build & \
+RUN (VITE_CACHE_DIR=node_modules/.vite-client bun x --bun vite build & \
       client_pid=$!; \
       VITE_CACHE_DIR=node_modules/.vite-ssr bun x --bun vite build --ssr & \
       ssr_pid=$!; \
