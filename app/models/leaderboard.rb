@@ -9,12 +9,16 @@ class Leaderboard < ApplicationRecord
 
   REBUILDABLE_PERIODS = %i[daily last_7_days].freeze
 
+  # Boards are shared by everyone, so they are keyed by the UTC date the
+  # scheduled jobs use, not the date in the viewer's timezone.
   def self.current(period)
-    date = LeaderboardDateRange.normalize_date(Date.current, period)
-    board = where.not(finished_generating_at: nil)
-              .find_by(start_date: date, period_type: period, timezone_utc_offset: nil, deleted_at: nil)
-    LeaderboardUpdateJob.perform_later(period, date) unless board
-    board
+    Time.use_zone(GLOBAL_TIMEZONE) do
+      date = LeaderboardDateRange.normalize_date(Date.current, period)
+      board = where.not(finished_generating_at: nil)
+                .find_by(start_date: date, period_type: period, timezone_utc_offset: nil, deleted_at: nil)
+      LeaderboardUpdateJob.perform_later(period, date) unless board
+      board
+    end
   end
 
   def finished_generating? = finished_generating_at.present?
