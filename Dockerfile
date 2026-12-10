@@ -62,7 +62,7 @@ FROM frontend-base AS javascript-dependencies
 
 COPY package.json bun.lock bunfig.toml ./
 COPY patches patches
-RUN --mount=type=cache,target=/root/.bun/install/cache \
+RUN --mount=type=tmpfs,target=/root/.bun/install/cache \
     bun i --frozen-lockfile --linker=isolated && \
     mkdir -p node_modules/.vite-client node_modules/.vite-ssr node_modules/.vite-temp
 
@@ -99,8 +99,8 @@ RUN ln -s libvips-cpp.so /usr/local/lib/libvips.so.42 && \
 FROM build-base AS ruby-dependencies
 
 COPY Gemfile Gemfile.lock ./
-RUN --mount=type=cache,target=/root/.bundle/cache \
-    --mount=type=cache,target=/usr/local/bundle/ruby/4.0.0/cache \
+RUN --mount=type=tmpfs,target=/root/.bundle/cache \
+    --mount=type=tmpfs,target=/usr/local/bundle/ruby/4.0.0/cache \
     BUNDLER_VERSION="$(awk 'END { print $1 }' Gemfile.lock)" && \
     (gem list --installed bundler --version "$BUNDLER_VERSION" || \
       gem install bundler --version "$BUNDLER_VERSION" --no-document) && \
@@ -150,7 +150,7 @@ FROM route-helpers AS rails-assets
 
 RUN --network=none \
     --mount=type=bind,from=ruby-dependencies,source=/usr/local/bundle,target=/usr/local/bundle \
-    --mount=type=cache,target=/root/.cache/bootsnap \
+    --mount=type=tmpfs,target=/root/.cache/bootsnap \
     export SECRET_KEY_BASE_DUMMY=1 BOOTSNAP_CACHE_DIR=/root/.cache/bootsnap \
       VITE_RUBY_SKIP_ASSETS_PRECOMPILE_EXTENSION=true && \
     AWS_EC2_METADATA_DISABLED=true \
@@ -176,10 +176,10 @@ COPY vite.config.ts ./
 COPY --from=route-helpers /rails/app/javascript/api app/javascript/api
 
 RUN --mount=type=bind,from=javascript-dependencies,source=/rails/node_modules,target=/rails/node_modules \
-    --mount=type=cache,target=/rails/node_modules/.vite-client \
-    --mount=type=cache,target=/rails/node_modules/.vite-ssr \
+    --mount=type=tmpfs,target=/rails/node_modules/.vite-client \
+    --mount=type=tmpfs,target=/rails/node_modules/.vite-ssr \
     --mount=type=tmpfs,target=/rails/node_modules/.vite-temp \
-    --mount=type=cache,target=/root/.bun/install/cache \
+    --mount=type=tmpfs,target=/root/.bun/install/cache \
     (VITE_CACHE_DIR=node_modules/.vite-client bun x --bun vite build & \
       client_pid=$!; \
       VITE_CACHE_DIR=node_modules/.vite-ssr bun x --bun vite build --ssr & \
